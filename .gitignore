@@ -1,0 +1,26 @@
+# Backup & unused HTML drafts
+code.html
+light code.html
+
+# Raw Blender / Mixamo / export archives & unused assets
+*.zip
+*.fbx
+*.blend
+*.blend1
+fbx/
+Tex/
+
+# Unused models & scratch images
+2model.glb
+Anime_Male_Character.glb
+cat.glb
+earphones.glb
+newdesk.glb
+Gemini_Generated_Image.png
+download.png
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
