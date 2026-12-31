@@ -1,0 +1,754 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sanchit Kiran Wagh — Hex Lobby (Piltover Light)</title>
+<meta name="claude:search" content="A personal portfolio styled as a Piltover daylight game lobby with a 3D character. Click props such as a laptop, sketchbook or headphones to open projects, art, music and more. Light ivory, brass, and Hextech Art Deco look.">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;900&family=Sora:wght@300;400;600&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+html{scroll-behavior:auto}
+body{margin:0;background:#f5f2ea;color:#161925;font-family:Sora,sans-serif;overflow-x:hidden}
+.d{font-family:'Big Shoulders Display',Impact,sans-serif;text-transform:uppercase}.m{font-family:'JetBrains Mono',monospace}
+.mi{letter-spacing:.3em;text-transform:uppercase;font-size:10px}
+/* Burnished brass outline with 30% relative inner fill opacity */
+.ghost{-webkit-text-stroke:1.25px rgba(154,115,40,.28);color:rgba(154,115,40,.084);line-height:.85;white-space:nowrap}
+.bloom{position:fixed;inset:0;pointer-events:none;background:radial-gradient(48% 52% at 50% 55%,color-mix(in srgb,var(--c) 15%,transparent),transparent),radial-gradient(36% 36% at 15% 18%,rgba(196,154,69,.16),transparent),radial-gradient(38% 38% at 85% 82%,rgba(0,119,182,.12),transparent)}
+.grid-l{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(22,25,37,.055) 0 1px,transparent 1px 12.5vw)}
+/* Porcelain Art Deco cards with crisp brass framing & subtle daylight elevation */
+.glass{background:linear-gradient(150deg,rgba(255,254,250,.94),rgba(244,239,229,.9));border:1px solid rgba(154,115,40,.38);box-shadow:0 14px 36px -16px rgba(22,25,37,.16);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+/* Zero-readback GPU feathered ivory curtains that slide smoothly in from the sides */
+.scrim{position:fixed;inset:0;pointer-events:none;z-index:5;opacity:0;visibility:hidden;will-change:transform,opacity;transition:transform .5s cubic-bezier(.16,1,.3,1),opacity .4s ease,visibility 0s linear .5s}
+.scrim-r{left:auto;width:68vw;transform:translate3d(100%,0,0);background:linear-gradient(90deg,rgba(245,242,234,0) 0%,rgba(245,242,234,.22) 18%,rgba(245,242,234,.66) 38%,rgba(245,242,234,.9) 60%,rgba(245,242,234,.97) 82%,rgba(245,242,234,.99) 100%)}
+.scrim-l{right:auto;width:68vw;transform:translate3d(-100%,0,0);background:linear-gradient(270deg,rgba(245,242,234,0) 0%,rgba(245,242,234,.22) 18%,rgba(245,242,234,.66) 38%,rgba(245,242,234,.9) 60%,rgba(245,242,234,.97) 82%,rgba(245,242,234,.99) 100%)}
+.scrim-w{transform:translate3d(0,0,0);background:radial-gradient(90% 80% at 50% 50%,rgba(245,242,234,.9),rgba(245,242,234,.72))}
+@media(max-width:767px){
+ .scrim-r,.scrim-l{left:0;right:0;top:auto;width:100%;height:76vh;transform:translate3d(0,100%,0);background:linear-gradient(180deg,rgba(245,242,234,0) 0%,rgba(245,242,234,.28) 18%,rgba(245,242,234,.76) 40%,rgba(245,242,234,.95) 68%,rgba(245,242,234,.99) 100%)}
+}
+.scrim.on{transform:translate3d(0,0,0);opacity:1;visibility:visible;transition:transform .5s cubic-bezier(.16,1,.3,1),opacity .4s ease,visibility 0s linear 0s}
+.btn{position:relative;overflow:hidden;padding:11px 20px;letter-spacing:.25em;text-transform:uppercase;font-size:10px;font-weight:600;color:#161925;background:rgba(154,115,40,.08);transition:background .25s,color .25s}
+.btn:hover{background:rgba(154,115,40,.14)}
+.btn:before,.btn:after{content:"";position:absolute;width:9px;height:9px;border:1.5px solid var(--c);transition:.3s}
+.btn:before{top:0;left:0;border-width:1.5px 0 0 1.5px}.btn:after{bottom:0;right:0;border-width:0 1.5px 1.5px 0}
+.btn:hover:before,.btn:hover:after,.btn:focus-visible:before,.btn:focus-visible:after{width:100%;height:100%}
+.btn span:after{content:"";position:absolute;top:0;bottom:0;width:42%;left:-60%;transform:skewX(-25deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.78),transparent);transition:.55s}
+.btn:hover span:after{left:130%}
+.card{transition:transform .3s cubic-bezier(.16,1,.3,1),border-color .3s,box-shadow .3s}.card:hover{transform:translate3d(0,-6px,0);box-shadow:0 18px 34px -14px rgba(22,25,37,.22)}
+.page{animation:in .45s cubic-bezier(.16,1,.3,1) both}@keyframes in{from{opacity:0;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(0)}}
+#cur{position:fixed;top:0;left:0;width:26px;height:26px;margin:-13px 0 0 -13px;border:1.5px solid var(--c);border-radius:50%;pointer-events:none;z-index:70;box-shadow:0 0 12px color-mix(in srgb,var(--c) 45%,transparent);will-change:transform;transition:width .18s,height .18s,margin .18s;display:none}
+#cur.on{width:44px;height:44px;margin:-22px 0 0 -22px;border-style:dashed}
+@media(pointer:fine){#cur{display:block}}
+input,textarea{width:100%;background:rgba(255,254,250,.9);color:#161925;border:1px solid rgba(154,115,40,.38);padding:12px;outline:none;transition:border-color .2s}
+input::placeholder,textarea::placeholder{color:rgba(22,25,37,.42)}
+input:focus,textarea:focus{border-color:var(--c)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.rv>*{opacity:0;transform:translate3d(0,22px,0);transition:opacity .42s ease,transform .5s cubic-bezier(.16,1,.3,1)}
+.rv.in>*{opacity:1;transform:translate3d(0,0,0)}.rv>:nth-child(2){transition-delay:.06s}.rv>:nth-child(3){transition-delay:.12s}.rv>:nth-child(4){transition-delay:.18s}
+.node{transition:box-shadow .6s,opacity .6s;opacity:.6}.in .node{opacity:1;box-shadow:0 0 24px rgba(154,115,40,.42)}
+.hud-dot{transition:transform .25s cubic-bezier(.16,1,.3,1),color .25s}
+.hud-dot.active{transform:scale(1.45);text-shadow:0 0 10px color-mix(in srgb,var(--c) 55%,transparent)}
+@keyframes cue{50%{transform:translate3d(0,7px,0);opacity:.4}}
+</style></head><body><div id="root"></div><div id="cur"></div>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useRef}=React;
+/* ===== EDIT YOUR CONTENT HERE ===== */
+const ME={name:"Sanchit Kiran Wagh",title:"Developer & maker (placeholder title)",email:"you@example.com",
+socials:[["GitHub","https://github.com/"],["LinkedIn","https://linkedin.com/"],["Instagram","https://instagram.com/"]]};
+/* Piltover Daylight Accents (high-contrast on ivory) */
+const G="#0d9468",C="#0077b6",V="#7c3aed",Au="#9a7328";
+const PAGES={about:["Champion bio",V],works:["Missions",C],art:["Sketches & art",V],audio:["Audio",G],achieve:["Achievements",Au],quests:["Active quests",C],skills:["Abilities",G],archive:["Archive",Au],resume:["Dossier",C],contact:["Queue",Au]};
+const WORKS=[1,2,3,4].map(i=>({n:`Project ${i} (placeholder)`,d:"One or two lines on the problem, your role and the result.",t:[["React","Three.js"],["Python","OpenCV"],["Node","API"],["UI","Figma"]][i-1],c:[C,V,G,Au][i-1],u:""}));
+const SKILLS=[["Frontend","⬡",90,C,"React, Tailwind, motion"],["Python","◈",80,G,"Scripting, automation, desktop tools"],["3D / WebGL","◇",60,V,"Three.js scenes and lighting"],["Backend","▣",65,Au,"APIs and data"],["Design","✦",70,"#c2256b","Interface and visual design"]];
+const TIME=[["Education","Degree name","College, 20XX–20XX"],["Experience","Role title","Company, 20XX"],["Education","Certification","Provider, 20XX"],["Experience","Freelance / Club","Organisation, 20XX"]];
+const AWARDS=[["Hackathon finalist","Legendary",Au],["First shipped app","Epic",V],["100-day streak","Rare",C],["Open-source PR","Uncommon",G]];
+const QUESTS=[["This portfolio",75,"Polishing the lobby"],["Side project (placeholder)",40,"Building core features"],["Learning goal (placeholder)",20,"Just started"]];
+const TRACKS=["Night Drive","Undercity Focus","Hextech Chill"];
+const RESUME=[["Summary",ME.title+". Replace with two sentences about you."],["Skills",SKILLS.map(s=>s[0]).join(", ")],...TIME.map(t=>[t[0],t[1]+", "+t[2]]),["Projects",WORKS.map(w=>w.n).join("; ")]];
+
+/* ===== CACHED LAYOUT MEASUREMENTS ===== */
+const IDS=["hero","about","works","art","audio","achieve","skills","archive","resume"];
+const SNAP_IDS=["hero","about","works","art","audio","achieve","skills","archive","resume","contact"];
+const CACHE={y:IDS.map(()=>0),snap:[],max:1,h:innerHeight,scrollY:0,scrolling:false,glide:null};
+const TRK={i:0,f:0};
+function syncLayout(){
+ const h=innerHeight,sy=scrollY,max=Math.max(0,document.documentElement.scrollHeight-h);
+ CACHE.h=h;CACHE.max=max;CACHE.scrollY=sy;
+ for(let i=0;i<IDS.length;i++){
+  const el=document.getElementById(IDS[i]);
+  CACHE.y[i]=el?Math.round(el.getBoundingClientRect().top+sy):0;
+ }
+ const list=[];
+ for(let i=0;i<SNAP_IDS.length;i++){
+  const id=SNAP_IDS[i],el=document.getElementById(id);
+  if(!el)continue;
+  const off=(id==="contact"||id==="quests")?96:0;
+  list.push(Math.min(max,Math.max(0,Math.round(el.getBoundingClientRect().top+sy-off))));
+ }
+ list.sort((a,b)=>a-b);
+ const uniq=[];
+ for(let i=0;i<list.length;i++)if(!uniq.length||Math.abs(list[i]-uniq[uniq.length-1])>24)uniq.push(list[i]);
+ if(uniq.length&&max-uniq[uniq.length-1]<h*.45)uniq[uniq.length-1]=max;
+ CACHE.snap=uniq;
+}
+function track(y=CACHE.scrollY){
+ const h=CACHE.h||innerHeight,t=CACHE.y;
+ let i=0;while(i<8&&y>=t[i+1])i++;
+ const f=i<8?Math.min(1,Math.max(0,(y-t[i+1]+h)/h)):0;
+ TRK.i=i;TRK.f=f*f*(3-2*f);
+ return TRK;
+}
+function getSecIndex(id){
+ const el=document.getElementById(id);
+ const secEl=el&&el.closest?el.closest("section"):null;
+ const idx=secEl?IDS.indexOf(secEl.id):-1;
+ return idx>=0?idx:0;
+}
+
+/* ===== UNIFIED 60/120FPS SMOOTH SCROLL, MAGNETIC SNAP & DIRECT SECTION GLIDE ===== */
+function createSmoothMagnet(){
+ const reduced=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+ let currentY=scrollY,targetY=scrollY,lastWrittenY=scrollY,lastWriteTime=0;
+ let snapping=false,snapRate=4.2,snapDir=0,lockUntil=0;
+ const glide={active:false,from:0,to:0,fromSec:0,toSec:0,skip:false,dir:1,travel:0,start:0,dur:1600,phase:0};
+ let timer=0,idleTimer=0,touching=false,draggingBar=false,paused=false,lastDir=0;
+ let externalLoop=false,ownRaf=0,prevNow=performance.now(),uiSync=null;
+
+ const markScrolling=()=>{
+  CACHE.scrolling=true;
+  if(idleTimer)clearTimeout(idleTimer);
+  idleTimer=setTimeout(()=>{CACHE.scrolling=false},140);
+ };
+ const clamp=y=>Math.min(CACHE.max,Math.max(0,y));
+ const getAnchorY=id=>{
+  const el=document.getElementById(id);if(!el)return 0;
+  const off=(id==="contact"||id==="quests")?96:0;
+  return clamp(Math.round(el.getBoundingClientRect().top+scrollY-off));
+ };
+ const clearSnapTimer=()=>{if(timer){clearTimeout(timer);timer=0}};
+
+ const showAllSections=()=>{
+  for(let i=0;i<IDS.length;i++){
+   const el=document.getElementById(IDS[i]);
+   if(el){el.style.opacity="";el.style.visibility=""}
+  }
+ };
+ const isolateSection=(keepId,opacity=1)=>{
+  for(let i=0;i<IDS.length;i++){
+   const id=IDS[i],el=document.getElementById(id);
+   if(!el)continue;
+   if(id===keepId){el.style.visibility="";el.style.opacity=opacity}
+   else{el.style.visibility="hidden";el.style.opacity="0"}
+  }
+ };
+ const revealSection=id=>{
+  const el=document.getElementById(id);
+  if(el)el.querySelectorAll(".rv").forEach(n=>n.classList.add("in"));
+ };
+ const cancelGlide=()=>{
+  if(glide.active){
+   glide.active=false;
+   CACHE.glide=null;
+   showAllSections();
+  }
+ };
+
+ const pickMagneticTarget=y=>{
+  const maxY=CACHE.max,h=CACHE.h,anchors=CACHE.snap;
+  if(!anchors.length||y<=2||y>=maxY-2)return null;
+  if(y>=anchors[anchors.length-1])return null;
+  let prev=anchors[0],next=anchors[anchors.length-1];
+  for(let i=0;i<anchors.length-1;i++){
+   if(y>=anchors[i]&&y<=anchors[i+1]){prev=anchors[i];next=anchors[i+1];break}
+  }
+  const span=next-prev;
+  if(span<10)return null;
+
+  const bottomY=span>h+24?next-h:prev;
+  if(y<=bottomY)return null;
+
+  const progress=(y-bottomY)/(next-bottomY),threshold=.30;
+  if(lastDir>0)return progress>=threshold?next:bottomY;
+  if(lastDir<0)return progress<=(1-threshold)?bottomY:next;
+  return progress>=.5?next:bottomY;
+ };
+
+ const engageSnap=(dest,rate=4.2)=>{
+  clearSnapTimer();
+  cancelGlide();
+  const c=clamp(Math.round(dest));
+  if(reduced()){currentY=targetY=c;lastWrittenY=c;lastWriteTime=performance.now();window.scrollTo(0,c);CACHE.scrollY=c;uiSync&&uiSync(c);return}
+  targetY=c;snapRate=rate;snapDir=Math.sign(targetY-currentY);
+  snapping=true;lockUntil=performance.now()+650;
+ };
+
+ const scheduleSnap=(delay=75)=>{
+  if(paused||touching||draggingBar||glide.active||reduced())return;
+  clearSnapTimer();
+  timer=setTimeout(()=>{
+   timer=0;
+   if(paused||touching||draggingBar||glide.active)return;
+   const dest=pickMagneticTarget(targetY);
+   if(dest!==null&&Math.abs(dest-currentY)>1.5){
+    engageSnap(dest,4.2);
+   }
+  },delay);
+ };
+
+ const tick=(dt,now)=>{
+  if(touching||draggingBar){
+   cancelGlide();
+   currentY=targetY=scrollY;
+  }else if(glide.active){
+   const raw=Math.min(1,Math.max(0,(now-glide.start)/glide.dur));
+   const ease=raw*raw*raw*(raw*(raw*6-15)+10);
+   const barY=glide.from+(glide.to-glide.from)*ease;
+
+   if(glide.skip){
+    if(ease<.5){
+     const p=ease*2;
+     currentY=clamp(glide.from+glide.dir*p*glide.travel);
+     const op=1-Math.min(1,Math.max(0,(ease-.14)/.36));
+     isolateSection(IDS[glide.fromSec],op);
+    }else{
+     const p=(1-ease)*2;
+     currentY=clamp(glide.to-glide.dir*p*glide.travel);
+     const op=Math.min(1,(ease-.5)/.32);
+     isolateSection(IDS[glide.toSec],op);
+     if(glide.phase===0){
+      glide.phase=1;
+      revealSection(IDS[glide.toSec]);
+     }
+    }
+   }else{
+    currentY=barY;
+   }
+
+   targetY=currentY;
+   lastWrittenY=currentY;lastWriteTime=now;
+   window.scrollTo(0,currentY);
+   markScrolling();
+
+   if(CACHE.glide){
+    CACHE.glide.ease=ease;
+    CACHE.glide.barY=barY;
+   }
+
+   if(raw>=1){
+    currentY=targetY=glide.to;
+    lastWrittenY=currentY;lastWriteTime=now;
+    window.scrollTo(0,currentY);
+    glide.active=false;
+    CACHE.glide=null;
+    showAllSections();
+   }
+  }else{
+   const diff=targetY-currentY;
+   if(Math.abs(diff)>.35){
+    const rate=snapping?snapRate:16;
+    currentY+=diff*(1-Math.exp(-rate*dt));
+    lastWrittenY=currentY;lastWriteTime=now;
+    window.scrollTo(0,currentY);
+    markScrolling();
+   }else if(Math.abs(diff)>0){
+    currentY=targetY;
+    lastWrittenY=currentY;lastWriteTime=now;
+    window.scrollTo(0,currentY);
+    snapping=false;
+   }else{
+    snapping=false;
+   }
+  }
+  CACHE.scrollY=currentY;
+  if(uiSync)uiSync(currentY);
+ };
+
+ const fallbackLoop=now=>{
+  if(externalLoop){ownRaf=0;return}
+  const dt=Math.min(.05,Math.max(.001,(now-prevNow)/1000));prevNow=now;
+  tick(dt,now);
+  ownRaf=requestAnimationFrame(fallbackLoop);
+ };
+
+ const onWheel=e=>{
+  if(paused||reduced())return;
+  if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+  const ta=e.target&&e.target.closest&&e.target.closest("textarea");
+  if(ta&&ta.scrollHeight>ta.clientHeight)return;
+
+  e.preventDefault();
+  const dy=e.deltaMode===1?e.deltaY*34:e.deltaMode===2?e.deltaY*CACHE.h:e.deltaY;
+  if(!dy)return;
+  const now=performance.now(),dir=Math.sign(dy);
+
+  if(snapping&&now<lockUntil&&dir===snapDir&&Math.abs(dy)<18)return;
+
+  if(glide.active){cancelGlide();targetY=currentY}
+  snapping=false;
+  lastDir=dir;
+  targetY=clamp(targetY+dy);
+  markScrolling();
+  scheduleSnap(75);
+ };
+
+ const onScroll=()=>{
+  const now=performance.now(),y=scrollY;
+  if(glide.active&&now-lastWriteTime<140)return;
+  if(now-lastWriteTime<100&&Math.abs(y-lastWrittenY)<6)return;
+  if(y!==currentY)lastDir=Math.sign(y-currentY);
+  cancelGlide();
+  snapping=false;
+  currentY=targetY=y;
+  CACHE.scrollY=y;
+  if(!touching&&!draggingBar)scheduleSnap(90);
+ };
+
+ const onTouchStart=()=>{touching=true;cancelGlide();snapping=false;clearSnapTimer()};
+ const onTouchEnd=()=>{touching=false;currentY=targetY=scrollY;scheduleSnap(60)};
+ const onMouseDown=e=>{if(e.clientX>=document.documentElement.clientWidth){draggingBar=true;cancelGlide();snapping=false;clearSnapTimer()}};
+ const onMouseUp=()=>{if(draggingBar){draggingBar=false;currentY=targetY=scrollY;lastDir=0;scheduleSnap(60)}};
+ const onKeyDown=e=>{
+  if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"))return;
+  if(["ArrowDown","PageDown"," "].includes(e.key)){cancelGlide();snapping=false;lastDir=1}
+  else if(["ArrowUp","PageUp"].includes(e.key)){cancelGlide();snapping=false;lastDir=-1}
+  else if(["Home","End"].includes(e.key)){cancelGlide();snapping=false;lastDir=0}
+ };
+
+ return{
+  tick,
+  setUiSync:fn=>{uiSync=fn},
+  setExternalLoop:ext=>{
+   externalLoop=ext;
+   if(!ext&&!ownRaf){prevNow=performance.now();ownRaf=requestAnimationFrame(fallbackLoop)}
+  },
+  snapToId:id=>{
+   clearSnapTimer();
+   snapping=false;
+   showAllSections();
+   const dest=getAnchorY(id);
+   const dist=Math.abs(dest-currentY);
+   const {i,f}=track(currentY);
+   const fromSec=CACHE.glide?(CACHE.glide.ease<.5?CACHE.glide.fromSec:CACHE.glide.toSec):(f>.5?i+1:i);
+   const toSec=getSecIndex(id);
+   if(reduced()||dist<1.5){
+    cancelGlide();
+    currentY=targetY=dest;
+    lastWrittenY=dest;lastWriteTime=performance.now();
+    window.scrollTo(0,dest);
+    CACHE.scrollY=dest;
+    uiSync&&uiSync(dest);
+    return;
+   }
+   const skip=Math.abs(toSec-fromSec)>1&&dist>CACHE.h*1.2;
+   glide.active=true;
+   glide.from=currentY;
+   glide.to=dest;
+   glide.fromSec=fromSec;
+   glide.toSec=toSec;
+   glide.skip=skip;
+   glide.dir=Math.sign(dest-currentY)||1;
+   glide.travel=Math.min(CACHE.h*.72,dist*.45);
+   glide.start=performance.now();
+   glide.dur=skip?1750:Math.min(1650,Math.max(950,650+(dist/Math.max(1,CACHE.h))*900));
+   glide.phase=0;
+   CACHE.glide={fromSec,toSec,ease:0,barY:currentY,camInit:false};
+  },
+  setPaused:p=>{paused=p;if(p){cancelGlide();snapping=false;clearSnapTimer()}},
+  attach:()=>{
+   currentY=targetY=scrollY;CACHE.scrollY=currentY;
+   addEventListener("wheel",onWheel,{passive:false});
+   addEventListener("scroll",onScroll,{passive:true});
+   addEventListener("touchstart",onTouchStart,{passive:true});
+   addEventListener("touchend",onTouchEnd,{passive:true});
+   addEventListener("touchcancel",onTouchEnd,{passive:true});
+   addEventListener("mousedown",onMouseDown,{passive:true});
+   addEventListener("mouseup",onMouseUp,{passive:true});
+   addEventListener("keydown",onKeyDown,{passive:true});
+  },
+  detach:()=>{
+   cancelGlide();
+   clearSnapTimer();
+   if(idleTimer)clearTimeout(idleTimer);
+   if(ownRaf){cancelAnimationFrame(ownRaf);ownRaf=0}
+   removeEventListener("wheel",onWheel);
+   removeEventListener("scroll",onScroll);
+   removeEventListener("touchstart",onTouchStart);
+   removeEventListener("touchend",onTouchEnd);
+   removeEventListener("touchcancel",onTouchEnd);
+   removeEventListener("mousedown",onMouseDown);
+   removeEventListener("mouseup",onMouseUp);
+   removeEventListener("keydown",onKeyDown);
+  }
+ };
+}
+const magnet=createSmoothMagnet();
+
+/* ===== THREE.JS SCENE (PILTOVER DAYLIGHT EDITION) ===== */
+const mat=(c,e=0x000000,r=.58,m=.22)=>new THREE.MeshStandardMaterial({color:c,emissive:e,roughness:r,metalness:m,flatShading:true});
+function mesh(g,geo,c,p,r,e){const m=new THREE.Mesh(geo,mat(c,e));m.position.set(...p);if(r)m.rotation.set(...r);g.add(m);return m}
+const Box=(x,y,z)=>new THREE.BoxGeometry(x,y,z),Cyl=(a,b,h,s=8)=>new THREE.CylinderGeometry(a,b,h,s),Ico=r=>new THREE.IcosahedronGeometry(r,1),Tor=(r,t,a)=>new THREE.TorusGeometry(r,t,8,32,a);
+const group=(parent,id)=>{const g=new THREE.Group();if(id)g.userData.id=id;parent.add(g);return g};
+
+/* CHARACTER: Piltover daylight palette — edit hair, face & clothes here, or swap in a GLB */
+function buildBoy(scene){
+ const boy=group(scene,"about"),skin=0xd4a383,hood=0x2a3350,collar=0x39456b,pant=0x1e2230,brass=0xb88c3a;
+ [-.24,.24].forEach(x=>{mesh(boy,Cyl(.19,.14,1.25,6),pant,[x,.72,0]);mesh(boy,Box(.3,.18,.5),0xfaf7f0,[x,.09,.08])});
+ mesh(boy,Cyl(.56,.43,1.15,7),hood,[0,1.87,0]);
+ mesh(boy,Box(.045,.9,.022),brass,[0,1.85,.49],null,0x3d2d0d);
+ mesh(boy,Tor(.3,.12),collar,[0,2.45,-.04],[1.35,0,0]);
+ [-1,1].forEach(s=>{mesh(boy,Cyl(.17,.12,1.05,6),hood,[s*.64,1.87,0],[0,0,s*.22]);mesh(boy,Ico(.11),skin,[s*.77,1.29,0])});
+ const head=group(boy);head.position.y=2.86;
+ mesh(head,Ico(.39),skin,[0,0,0]);
+ [-.13,.13].forEach(x=>mesh(head,Box(.09,.035,.03),0x161925,[x,.01,.37],null,0x00527a));
+ mesh(head,Ico(.42),0x1c1724,[0,.13,-.08]);
+ for(let i=0;i<9;i++){const a=(i-4)*.2;mesh(head,new THREE.ConeGeometry(.12,.42,4),i==6?0x7c3aed:0x1c1724,[Math.sin(a)*.34,.4-Math.abs(a)*.1,.17],[.95,0,-a*1.5])}
+ const hp=group(head,"audio");
+ mesh(hp,Tor(.49,.045,Math.PI),0x485168,[0,.05,0]);
+ [-.47,.47].forEach(x=>{mesh(hp,Cyl(.17,.17,.13,8),0x2a3142,[x,0,0],[0,0,1.57]);mesh(hp,Tor(.11,.02),brass,[x*1.16,0,0],[0,1.57,0],0x0d5c42)});
+ const md=group(boy,"achieve");md.position.set(.25,2.12,.54);
+ mesh(md,Cyl(.13,.13,.05,6),brass,[0,0,0],[1.57,0,0],0x47330c);mesh(md,Box(.09,.16,.02),0x7c3aed,[0,.17,0]);
+ return boy;
+}
+function buildProps(scene){
+ const brass=0xb88c3a;
+ const desk=group(scene);
+ mesh(desk,Box(1.7,.08,.95),0xe6dfd0,[1.85,1.3,.2]);
+ mesh(desk,Box(1.7,.02,.025),brass,[1.85,1.3,.69],null,0x3d2d0d);
+ [1.1,2.6].forEach(x=>mesh(desk,Box(.07,1.3,.7),0x2a3042,[x,.65,.2]));
+ const lap=group(scene,"works");
+ mesh(lap,Box(.68,.04,.45),0xc9d0dc,[1.5,1.37,.3]);
+ mesh(lap,Box(.68,.45,.03),0x2c3347,[1.5,1.6,.04],[-.2,0,0]);
+ mesh(lap,Box(.6,.37,.01),0x006d9e,[1.5,1.6,.062],[-.2,0,0],0x0077b6);
+ const sk=group(scene,"art");
+ mesh(sk,Box(.45,.06,.56),0x7c3aed,[2.3,1.38,.35],[0,-.3,0]);
+ mesh(sk,Box(.38,.01,.48),0xfdfaf2,[2.3,1.415,.35],[0,-.3,0]);
+ mesh(sk,Cyl(.015,.015,.45),0x0d9468,[2.55,1.43,.4],[1.57,0,.3]);
+ const orb=group(scene,"quests");orb.position.set(-1.35,1.65,.4);
+ mesh(orb,Ico(.22),0x0077b6,[0,0,0],null,0x0069a3);
+ mesh(orb,Tor(.36,.013),brass,[0,0,0],[1.2,0,0],0x42300b);
+ mesh(orb,Tor(.3,.009),0x0096c7,[0,0,0],[.2,.9,0],0x006d9e);
+ return {orb,lap,sk};
+}
+const SPOTS={works:["Laptop: works",[1.5,1.55,.2]],art:["Sketchbook: art",[2.3,1.45,.35]],audio:["Headphones: audio",[0,2.95,0]],achieve:["Medal: achievements",[.25,2.12,.55]],quests:["Orb: quests",[-1.35,1.65,.4]],about:["About me",[0,1.6,.5]]};
+
+/* camera keyframes: position, target, light, panel side (1 right, -1 left), stage opacity */
+const KEYS=[[[0,2.3,7],[.2,1.7,0],G,0,1],[[0,2.2,5.6],[0,1.85,0],V,1,1],[[1.2,2.3,2.7],[1.5,1.5,.2],C,1,1],[[2.5,2.9,2.2],[2.3,1.4,.35],V,-1,1],[[.5,3.1,2.6],[0,2.85,0],G,1,1],[[-.6,2.3,4.1],[-.55,1.9,.4],Au,-1,1],[[0,2.8,10],[0,1.7,0],G,0,.18],[[0,3,10],[0,1.7,0],Au,0,.16],[[0,2.6,11],[0,1.7,0],C,0,.16]];
+
+function Lobby({open,hover,setHover}){
+ const host=useRef(),label=useRef(),st=useRef(hover);st.current=hover;
+ const[fail,setFail]=useState(false);
+ useEffect(()=>{
+  let r;try{r=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"})}catch(e){setFail(true);magnet.setExternalLoop(false);return}
+  magnet.setExternalLoop(true);
+  const el=host.current,scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,.1,60);
+  r.setPixelRatio(Math.min(devicePixelRatio,1.25));el.appendChild(r.domElement);
+
+  /* Daylight Piltover studio lighting */
+  scene.add(new THREE.HemisphereLight(0xfffdf8,0xd6cbb8,1.15));
+  const light=(c,i,x,y,z)=>{const l=new THREE.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l);return l};
+  light(0xfff4e0,1.0,2,5,6);
+  light(0x0088cc,.85,-4,3,-3);
+  light(0xd4a347,.95,4,3,-2.5);
+  const glow=new THREE.PointLight(C,.9,8);glow.position.set(0,.5,1.2);scene.add(glow);
+
+  const boy=buildBoy(scene),{orb,lap,sk}=buildProps(scene);
+  const pickTargets=[boy,lap,sk,orb];
+
+  const emissives=[];
+  scene.traverse(o=>{
+   if(!o.isMesh||!o.material.emissive)return;
+   let n=o;while(n&&!n.userData.id)n=n.parent;if(!n)return;
+   emissives.push([o.material,n.userData.id,o.material.emissive.clone()]);
+  });
+
+  /* NormalBlending materials so rings, shadows & motes read cleanly against ivory */
+  const basic=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide});
+  [[1.1,.013,.5],[1.7,.009,.3],[2.6,.007,.18]].forEach(([R,t,o])=>mesh(scene,Tor(R,t),0,[0,.01,0],[1.57,0,0]).material=basic(0x9a7328,o));
+  for(let i=0;i<5;i++)mesh(scene,new THREE.CircleGeometry(.35+i*.25,32),0,[0,.002+i*.001,0],[-1.57,0,0]).material=basic(0x0077b6,.032);
+  /* Soft contact shadows under boy and desk */
+  mesh(scene,new THREE.CircleGeometry(.72,28),0,[0,.004,0],[-1.57,0,0]).material=basic(0x161925,.09);
+  mesh(scene,new THREE.CircleGeometry(.95,28),0,[1.85,.004,.2],[-1.57,0,0]).material=basic(0x161925,.07);
+
+  const ret=new THREE.Mesh(Tor(.3,.01,5.2),basic(0x0077b6,.92));ret.material.depthTest=false;scene.add(ret);
+
+  /* Floating sunlit brass dust motes */
+  const N=140,pos=new Float32Array(N*3);
+  for(let i=0;i<N*3;i+=3){pos[i]=(Math.random()-.5)*10;pos[i+1]=Math.random()*5;pos[i+2]=(Math.random()-.5)*5}
+  const pg=new THREE.BufferGeometry();pg.setAttribute("position",new THREE.BufferAttribute(pos,3));
+  const pm=new THREE.PointsMaterial({color:0x9a7328,size:.034,transparent:true,opacity:.48,depthWrite:false});
+  const pA=new THREE.Points(pg,pm),pB=new THREE.Points(pg,pm);pB.position.y=-5;scene.add(pA,pB);
+
+  const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),look=new THREE.Vector3(0,1.7,0),v=new THREE.Vector3();
+  let W=1,H=1,lastPick=0;
+  const pick=e=>{
+   mouse.set((e.clientX/W)*2-1,-(e.clientY/H)*2+1);
+   ray.setFromCamera(mouse,cam);
+   const hits=ray.intersectObjects(pickTargets,true);
+   if(!hits.length)return null;
+   let o=hits[0].object;while(o&&!o.userData.id)o=o.parent;return o?o.userData.id:null;
+  };
+  const move=e=>{
+   mouse.set((e.clientX/W)*2-1,-(e.clientY/H)*2+1);
+   if(CACHE.scrolling)return;
+   const now=performance.now();if(now-lastPick<32)return;lastPick=now;
+   const id=pick(e);if(id!==st.current)setHover(id);
+  };
+  const click=e=>{const id=pick(e);if(id)open(id)};
+  r.domElement.addEventListener("pointermove",move,{passive:true});
+  r.domElement.addEventListener("click",click);
+  r.domElement.addEventListener("pointerleave",()=>{if(st.current)setHover(null)});
+
+  const size=()=>{W=el.clientWidth||innerWidth;H=el.clientHeight||innerHeight;r.setSize(W,H,false);r.domElement.style.width="100%";r.domElement.style.height="100%";cam.aspect=W/H;cam.updateProjectionMatrix()};
+  size();addEventListener("resize",size);
+
+  const vToA=new THREE.Vector3(),vToB=new THREE.Vector3(),vGoalA=new THREE.Vector3(),vGoalB=new THREE.Vector3();
+  const gPos=new THREE.Vector3(),gLook=new THREE.Vector3(),gCol=new THREE.Color();
+  const tint=new THREE.Color(),tint2=new THREE.Color(),hCol=new THREE.Color();
+  const off={x:0,y:0};
+  let gOffX=0,gOffY=0,gOp=1;
+  let id,t=0,prevNow=performance.now(),lastOp=-1,lastOffX=9999,lastOffY=9999,prevHover=null,prevScreen=-1;
+
+  const loop=now=>{
+   id=requestAnimationFrame(loop);
+   const dt=Math.min(.05,Math.max(.001,(now-prevNow)/1000));prevNow=now;t+=dt;
+
+   magnet.tick(dt,now);
+
+   const k=1-Math.exp(-8.5*dt);
+   const hover=st.current,thin=W<768,g=CACHE.glide;
+   let op=1,screen=0;
+
+   if(g){
+    if(!g.camInit){
+     gPos.copy(cam.position);
+     gLook.copy(look);
+     gOffX=off.x;gOffY=off.y;
+     gCol.copy(glow.color);
+     gOp=lastOp<0?1:lastOp;
+     g.camInit=true;
+    }
+    const e=g.ease,T=KEYS[g.toSec];
+    vToB.set(T[1][0],T[1][1],T[1][2]);
+    vGoalB.set(T[0][0],T[0][1],T[0][2]);
+    if(thin)vGoalB.sub(vToB).multiplyScalar(g.toSec===0?Math.max(1,.8/cam.aspect):1.5).add(vToB);
+    vGoalB.x+=mouse.x*.28;vGoalB.y+=mouse.y*.14;
+
+    cam.position.lerpVectors(gPos,vGoalB,e);
+    look.lerpVectors(gLook,vToB,e);
+    cam.lookAt(look);
+
+    const endOffX=thin?0:T[3]*.23*W;
+    const endOffY=thin?(g.toSec>0&&g.toSec<6?1:0)*.22*H:0;
+    off.x=gOffX+(endOffX-gOffX)*e;
+    off.y=gOffY+(endOffY-gOffY)*e;
+
+    glow.color.copy(gCol).lerp(tint.set(T[2]),e);
+    op=gOp+(T[4]-gOp)*e;
+    screen=g.toSec===2?e:(g.fromSec===2?1-e:0);
+   }else{
+    const {i,f}=track(CACHE.scrollY),A=KEYS[i],B=KEYS[Math.min(i+1,8)],mix=(x,y)=>x+(y-x)*f;
+    const side=mix(A[3],B[3]),close=mix(i>0&&i<6?1:0,i<5?1:0);
+
+    vToA.set(A[1][0],A[1][1],A[1][2]);vToB.set(B[1][0],B[1][1],B[1][2]).lerp(vToA,1-f);
+    vGoalA.set(A[0][0],A[0][1],A[0][2]);vGoalB.set(B[0][0],B[0][1],B[0][2]).lerp(vGoalA,1-f);
+    if(thin)vGoalB.sub(vToB).multiplyScalar(i==0?Math.max(1,.8/cam.aspect):1.5).add(vToB);
+    vGoalB.x+=mouse.x*.28;vGoalB.y+=mouse.y*.14;
+    cam.position.lerp(vGoalB,k);look.lerp(vToB,k);cam.lookAt(look);
+
+    off.x+=((thin?0:side*.23*W)-off.x)*k;
+    off.y+=((thin?close*.22*H:0)-off.y)*k;
+
+    glow.color.lerp(tint.set(A[2]).lerp(tint2.set(B[2]),f),k);
+    op=mix(A[4],B[4]);
+    screen=Math.max(0,1-Math.abs(i+f-2));
+   }
+
+   if(Math.abs(off.x-lastOffX)>.15||Math.abs(off.y-lastOffY)>.15){
+    cam.setViewOffset(W,H,off.x,off.y,W,H);lastOffX=off.x;lastOffY=off.y;
+   }
+   if(Math.abs(op-lastOp)>.003){r.domElement.style.opacity=op;lastOp=op}
+
+   boy.scale.y=1+Math.sin(t*1.6)*.006;orb.position.y=1.65+Math.sin(t*2)*.09;orb.rotation.y=t*.8;
+   const py=(t*.28)%5;pA.position.y=py;pB.position.y=py-5;
+
+   if(hover||prevHover||Math.abs(screen-prevScreen)>.01){
+    const pulse=hover?.28+Math.sin(t*6)*.08:0;
+    if(hover)hCol.set(PAGES[hover][1]);
+    for(let j=0;j<emissives.length;j++){
+     const [m,eid,base]=emissives[j];
+     m.emissiveIntensity=eid==="works"?1+screen*1.4:1;
+     m.emissive.copy(base);
+     if(eid===hover)m.emissive.lerp(hCol,pulse);
+    }
+    prevHover=hover;prevScreen=screen;
+   }
+
+   const h=SPOTS[hover];ret.visible=!!h;
+   if(ret.visible){
+    label.current.style.display="block";
+    ret.material.color.set(PAGES[hover][1]);
+    ret.position.set(h[1][0],h[1][1],h[1][2]);ret.quaternion.copy(cam.quaternion);ret.rotateZ(t*1.5);
+    ret.scale.setScalar(hover==="about"?1.8:1+Math.sin(t*5)*.08);
+    v.set(h[1][0],h[1][1],h[1][2]).project(cam);
+    label.current.style.transform=`translate3d(${((v.x+1)*W/2)|0}px,${((1-v.y)*H/2-55)|0}px,0) translateX(-50%)`;
+    if(label.current.textContent!==h[0])label.current.textContent=h[0];
+   }else if(label.current.style.display!=="none"){
+    label.current.style.display="none";
+   }
+   r.render(scene,cam);
+  };
+  id=requestAnimationFrame(loop);
+  return()=>{magnet.setExternalLoop(false);cancelAnimationFrame(id);removeEventListener("resize",size);r.dispose();el.innerHTML=""};
+ },[]);
+ return <div className="fixed inset-0"><div ref={host} className="absolute inset-0"/><div ref={label} className="glass mi fixed top-0 left-0 px-4 py-2 pointer-events-none whitespace-nowrap hidden text-[#161925]" style={{willChange:"transform"}}/>
+  {fail&&<p className="absolute top-1/2 w-full text-center">3D is unavailable here. Use the buttons below to explore.</p>}</div>;
+}
+
+/* ===== PAGES ===== */
+const Btn=({children,className="",...p})=><button className={"btn "+className} {...p}><span>{children}</span></button>;
+const Bar=({v,c})=><div className="h-1.5 bg-[#161925]/10 my-2"><div className="h-full transition-all duration-500" style={{width:v+"%",background:c,boxShadow:`0 0 10px ${c}66`}}/></div>;
+const art=(c,i)=>({background:`conic-gradient(from ${i*70}deg at ${30+i*9}% 40%,#efe9dc,${c}44,#fbf8f2,#7c3aed2a,#e8e0cf)`});
+
+function About(){return <div className="grid gap-6">
+ <div><p className="d text-5xl font-black">The Night Builder</p><p className="my-4 text-[#161925]/75 leading-7">Placeholder lore: tell your story here. Where you started, what you like to make and what keeps you up late.</p>
+  <div className="flex flex-wrap gap-2">{["Gaming","Sketching","Music","Video","Coding"].map(h=><span key={h} className="glass px-4 py-2 text-xs font-medium">{h}</span>)}</div></div>
+ <div className="glass p-6">{[["Curiosity",95,C],["Creativity",85,V],["Focus",70,G],["Sleep",25,Au]].map(([n,v,c])=><div key={n} className="mb-4"><div className="flex justify-between mi"><span>{n}</span><span className="m">{v}</span></div><Bar v={v} c={c}/></div>)}</div></div>}
+
+function Works({glow}){const[i,set]=useState(0),w=WORKS[i];const go=n=>{set(n);glow(WORKS[n].c)};return <div>
+ <div className="glass p-4 grid gap-4"><div className="h-52 relative overflow-hidden border border-[#9a7328]/20" style={art(w.c,i)}><span className="d absolute bottom-2 left-4 text-6xl ghost">Preview</span></div>
+  <div><p className="m text-xs opacity-60">0{i+1} / 0{WORKS.length}</p><h3 className="d text-4xl my-2">{w.n}</h3><p className="text-[#161925]/75">{w.d}</p><div className="flex gap-2 my-4">{w.t.map(t=><span key={t} className="mi border px-3 py-1 font-semibold" style={{borderColor:w.c,color:w.c}}>{t}</span>)}</div>
+  {w.u?<a className="btn" href={w.u} target="_blank" rel="noreferrer"><span>Open project</span></a>:<p className="mi opacity-55">Add a link in WORKS</p>}</div></div>
+ <div className="flex gap-4 overflow-x-auto py-6">{WORKS.map((x,n)=><button key={n} onClick={()=>go(n)} className="card shrink-0 w-44 h-56 border flex items-end p-3 text-left d text-xl text-[#161925]" style={{...art(x.c,n),borderColor:n==i?x.c:"rgba(22,25,37,.16)"}}>{x.n}</button>)}</div></div>}
+
+function Art({zoom}){return <div className="grid grid-cols-2 gap-4">{[C,V,G,Au,V,C].map((c,i)=><button key={i} onClick={()=>zoom({c,i})} className="card h-48 border border-[#9a7328]/30 flex items-end p-3 mi font-semibold text-[#161925]" style={art(c,i)}>Sketch {i+1}</button>)}</div>}
+
+function Audio(){const[on,setOn]=useState(false),[k,setK]=useState(0),[p,setP]=useState(20);
+ useEffect(()=>{if(!on)return;const t=setInterval(()=>setP(x=>(x+1)%101),500);return()=>clearInterval(t)},[on]);
+ return <div><div className="glass p-6"><div className="flex items-end gap-1 h-20">{Array.from({length:36},(_,i)=><i key={i} className="flex-1 transition-all duration-500" style={{height:on?20+Math.abs(Math.sin(i*1.7+p))*80+"%":"10%",background:G}}/>)}</div>
+  <p className="d text-3xl mt-3">{TRACKS[k]}</p><Bar v={p} c={G}/><div className="flex gap-3 items-center"><Btn onClick={()=>setK((k+2)%3)}>Previous</Btn><Btn onClick={()=>setOn(!on)}>{on?"Pause":"Play"}</Btn><Btn onClick={()=>setK((k+1)%3)}>Next</Btn></div><p className="mi opacity-55 mt-3">Visual mock player, no sound</p></div>
+  <div className="grid grid-cols-3 gap-4 mt-4">{TRACKS.map((t,i)=><button key={t} onClick={()=>{setK(i);setOn(true);setP(0)}} className="card h-28 border border-[#9a7328]/30 p-3 text-left d text-lg text-[#161925]" style={art([G,V,C][i],i)}>{t}</button>)}</div>
+  <p className="mt-4 text-[#161925]/75">Favourite artists: Artist One, Artist Two, Artist Three (placeholders)</p></div>}
+
+function Achieve(){return <div className="grid grid-cols-2 gap-4 mb-6">{AWARDS.map(([n,r,c])=><div key={n} className="card glass p-6 text-center" style={{boxShadow:`inset 0 -36px 46px -30px ${c}66, 0 12px 30px -16px rgba(22,25,37,.15)`}}><div className="mx-auto w-20 h-20 rotate-45 border-2 grid place-items-center bg-[#fffdfa]/70" style={{borderColor:c,boxShadow:`0 0 20px ${c}44`}}><span className="-rotate-45 text-3xl" style={{color:c}}>✦</span></div><p className="d text-2xl mt-6">{n}</p><p className="mi font-semibold" style={{color:c}}>{r}</p></div>)}</div>}
+
+function Quests(){return <div className="space-y-4">{QUESTS.map(([n,v,s],i)=><div key={n} className="glass p-5"><div className="flex justify-between"><b className="d text-2xl">{n}</b><span className="m">{v}%</span></div><Bar v={v} c={[C,V,G][i]}/><p className="text-sm text-[#161925]/65">{s}</p></div>)}</div>}
+
+function Skills({glow}){const[i,set]=useState(0),s=SKILLS[i];const go=n=>{set(n);glow(SKILLS[n][3])};return <div className="grid md:grid-cols-[1fr_320px] gap-6">
+ <div className="self-end order-2 md:order-1"><p className="d text-7xl font-black" style={{color:s[3]}}>{s[0]}</p><p className="my-3 text-[#161925]/75">{s[4]}</p><Bar v={s[2]} c={s[3]}/><p className="m text-xs">Mastery {s[2]} / 100</p></div>
+ <div className="space-y-3 order-1 md:order-2">{SKILLS.map((x,n)=><button key={x[0]} onMouseEnter={()=>go(n)} onClick={()=>go(n)} className="glass w-full flex gap-4 items-center p-3 text-left" style={{borderColor:n==i?x[3]:undefined}}><span className="w-11 h-11 rounded-full border grid place-items-center text-xl bg-[#fffdfa]/80" style={{color:x[3],borderColor:x[3],boxShadow:`0 0 12px ${x[3]}44`}}>{x[1]}</span><span className="d text-xl">{x[0]}</span></button>)}</div></div>}
+
+function Archive(){return <div className="relative"><div className="absolute left-8 md:left-1/2 inset-y-0 w-px" style={{background:Au,boxShadow:`0 0 12px ${Au}66`}}/>{TIME.map(([k,n,w],i)=><div key={i} className={"rv row relative flex items-center gap-5 mb-24 md:w-1/2 "+(i%2?"md:ml-auto md:pl-8":"md:flex-row-reverse md:text-right md:pr-8")}><div className="node shrink-0 w-16 h-16 md:w-28 md:h-28 rounded-full border-2" style={{...art(i%2?C:V,i),borderColor:Au}}/><div><p className="mi font-semibold" style={{color:Au}}>{k}</p><p className="d text-3xl">{n}</p><p className="text-sm text-[#161925]/65">{w}</p></div></div>)}</div>}
+
+function Resume(){const[dl,setDl]=useState(null),[msg,setMsg]=useState("");
+ useEffect(()=>{window.claude&&window.claude.use("downloads").then(setDl)},[]);
+ const save=async()=>{try{await dl.save({filename:"resume.txt",data:[ME.name,ME.email,...RESUME.map(r=>r[0].toUpperCase()+"\n"+r[1])].join("\n\n")});setMsg("Resume saved.")}catch(e){setMsg("Resume was not saved. Press download to try again.")}};
+ return <div className="glass p-8 max-w-3xl mx-auto"><h3 className="d text-5xl">{ME.name}</h3><p className="m text-xs mb-6 opacity-70">{ME.email}</p>{RESUME.map(([h,t],i)=><div key={i} className="border-t border-[#9a7328]/25 py-4 grid md:grid-cols-[140px_1fr] gap-2"><b className="mi" style={{color:C}}>{h}</b><p className="text-sm text-[#161925]/75">{t}</p></div>)}
+  {dl?<Btn onClick={save}>Download resume</Btn>:<p className="mi opacity-60">Download works on the published page when signed in</p>}<p className="text-sm mt-3">{msg}</p></div>}
+
+function Contact(){const[copied,setC]=useState(""),[f,setF]=useState({n:"",m:""}),[sent,setS]=useState(false);
+ const copy=()=>navigator.clipboard.writeText(ME.email).then(()=>setC("Email copied")).catch(()=>setC("Select the address above to copy it"));
+ return <div className="max-w-xl mx-auto border-2 p-2 bg-[#fffdfa]/75 shadow-lg" style={{borderColor:Au}}><div className="border p-6 space-y-4" style={{borderColor:Au+"66"}}>
+  <p className="d text-3xl break-all">{ME.email}</p><Btn onClick={copy}>Copy email</Btn> <span className="text-xs">{copied}</span>
+  <div className="flex gap-3">{ME.socials.map(([n,u])=><a key={n} className="btn" href={u} target="_blank" rel="noreferrer"><span>{n}</span></a>)}</div>
+  {sent?<div className="page text-center py-8"><p className="d text-5xl" style={{color:G}}>Preview complete</p><p className="text-sm my-3 text-[#161925]/75">This demo form doesn’t send yet. Connect a form service to receive messages.</p><Btn onClick={()=>setS(false)}>Write another</Btn></div>:<>
+   <input aria-label="Name" placeholder="Your name" value={f.n} onChange={e=>setF({...f,n:e.target.value})}/>
+   <textarea aria-label="Message" rows="4" placeholder="Your message" value={f.m} onChange={e=>setF({...f,m:e.target.value})}/>
+   <Btn disabled={!f.n||!f.m} className="disabled:opacity-40" onClick={()=>setS(true)}>Preview send</Btn></>}</div></div>}
+
+const go=id=>magnet.snapToId(id);
+const NAMES=["Lobby","Champion bio","Missions","Sketches & art","Audio","Honours & quests","Abilities","Archive","Dossier & queue"];
+const Head=({children})=><h2 className="d font-black text-5xl md:text-7xl mb-6 text-[#161925]" style={{textShadow:"0 6px 26px color-mix(in srgb,var(--c) 28%,transparent)"}}>{children}</h2>;
+function Panel({id,i,side,children}){return <section id={id} className={"relative min-h-screen flex items-end md:items-center px-4 pr-12 md:px-16 pt-[48vh] md:pt-28 pb-16 "+(side<0?"md:justify-start":"md:justify-end")}>
+ <div className="rv relative z-10 pointer-events-auto w-full md:w-[46%] max-w-xl"><Head>{NAMES[i]}</Head>{children}</div></section>}
+const Wide=({id,i,children})=><section id={id} className="relative min-h-screen px-5 pr-12 md:px-16 py-28"><div className="rv relative z-10 pointer-events-auto max-w-5xl mx-auto"><Head>{NAMES[i]}</Head>{children}</div></section>;
+
+function App(){
+ const[sec,setSec]=useState(0),[hover,setHover]=useState(null),[tint,setTint]=useState(null),[zoom,setZoom]=useState(null);
+ const bar=useRef(),secRef=useRef(0),hoverRef=useRef(null);
+ hoverRef.current=hover;
+ const color=tint||(hover?PAGES[hover][1]:KEYS[sec][2]);
+ useEffect(()=>{document.documentElement.style.setProperty("--c",color)},[color]);
+ useEffect(()=>setTint(null),[sec]);
+ useEffect(()=>{magnet.setPaused(!!zoom)},[zoom]);
+ useEffect(()=>{
+  syncLayout();
+  const cur=document.getElementById("cur");
+  const syncUi=y=>{
+   const g=CACHE.glide;
+   let nextSec,barY;
+   if(g){
+    nextSec=g.ease<.5?g.fromSec:g.toSec;
+    barY=g.barY;
+   }else{
+    const {i,f}=track(y);
+    nextSec=f>.5?i+1:i;
+    barY=y;
+   }
+   if(nextSec!==secRef.current){secRef.current=nextSec;setSec(nextSec)}
+   if(CACHE.scrolling&&hoverRef.current!==null){hoverRef.current=null;setHover(null)}
+   if(bar.current)bar.current.style.transform=`scaleY(${Math.min(1,Math.max(0,barY/Math.max(1,CACHE.max)))})`;
+  };
+  magnet.setUiSync(syncUi);
+  magnet.attach();
+  const ro=new ResizeObserver(syncLayout);ro.observe(document.body);
+  document.fonts&&document.fonts.ready.then(syncLayout);
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+   if(!e.isIntersecting)return;
+   if(CACHE.glide){
+    const s=e.target.closest("section");
+    if(!s||s.id!==IDS[CACHE.glide.toSec])return;
+   }
+   e.target.classList.add("in");io.unobserve(e.target);
+  }),{rootMargin:"0px 0px -10% 0px"});
+  document.querySelectorAll(".rv").forEach(n=>io.observe(n));
+  const k=e=>e.key==="Escape"&&setZoom(null);
+  const m=e=>{
+   cur.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0)`;
+   cur.classList.toggle("on",!!e.target.closest("button,a")||(e.target.tagName==="CANVAS"&&document.body.dataset.h==="1"));
+  };
+  addEventListener("resize",syncLayout,{passive:true});
+  addEventListener("keydown",k);
+  addEventListener("pointermove",m,{passive:true});
+  syncUi(scrollY);
+  return()=>{
+   ro.disconnect();magnet.setUiSync(null);magnet.detach();io.disconnect();
+   removeEventListener("resize",syncLayout);
+   removeEventListener("keydown",k);
+   removeEventListener("pointermove",m);
+  };
+ },[]);
+ useEffect(()=>{document.body.dataset.h=hover?"1":""},[hover]);
+ return <main>
+  <div className="bloom"/><div className="grid-l"/>
+  <div className="fixed inset-0 flex justify-center items-center pointer-events-none overflow-hidden"><div className="d ghost font-black text-[22vw]">{sec?NAMES[sec].split(" ")[0]:"Sanchit"}</div></div>
+  <Lobby open={go} hover={hover} setHover={setHover}/>
+  <div aria-hidden="true" className={"scrim scrim-r"+(KEYS[sec][3]>0?" on":"")}/>
+  <div aria-hidden="true" className={"scrim scrim-l"+(KEYS[sec][3]<0?" on":"")}/>
+  <div aria-hidden="true" className={"scrim scrim-w"+(sec>=6?" on":"")}/>
+  <header className="fixed top-0 inset-x-0 z-20 p-3 md:px-10 flex flex-wrap gap-2 justify-between items-start pointer-events-none bg-gradient-to-b from-[#f5f2ea] via-[#f5f2ea]/75 to-transparent" style={{paddingTop:"calc(12px + env(safe-area-inset-top,0px))"}}>
+   <button className="text-left pointer-events-auto" onClick={()=>go("hero")}><h1 className="d text-2xl md:text-3xl font-black text-[#161925]">{ME.name}</h1><p className="mi font-semibold" style={{color:Au}}>{ME.title}</p></button>
+   <nav className="flex flex-wrap gap-1 pointer-events-auto">{["skills","archive","resume","contact"].map(k=><Btn key={k} onClick={()=>go(k)}>{PAGES[k][0]}</Btn>)}</nav></header>
+  <aside className="fixed right-2 md:right-4 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-2">
+   <span className="m text-[10px] font-semibold text-[#161925]/70 [writing-mode:vertical-rl]">0{sec+1} / 09</span>
+   <div className="w-px h-28 bg-[#161925]/15 overflow-hidden"><div ref={bar} className="w-full h-full origin-top" style={{transform:"scaleY(0)",willChange:"transform",background:"var(--c)",boxShadow:"0 0 8px var(--c)"}}/></div>
+   {IDS.map((id,i)=><button key={id} aria-label={NAMES[i]} title={NAMES[i]} onClick={()=>go(id)} className={"hud-dot w-4 h-4 text-[10px] leading-4 "+(i==sec?"active":"")} style={{color:i==sec?"var(--c)":"rgba(22,25,37,.35)"}}>◎</button>)}</aside>
+  <div className="relative z-10 pointer-events-none">
+   <section id="hero" className="h-screen flex flex-col justify-end items-center pb-6 gap-4">
+    <div className="flex gap-3 pointer-events-auto"><Btn onClick={()=>go("works")}>View missions</Btn><Btn onClick={()=>go("about")}>Meet the builder</Btn></div>
+    <p className="mi opacity-65 font-semibold">Click objects to inspect</p><p className="mi text-center font-semibold" style={{animation:"cue 1.8s infinite"}}>Scroll to explore<br/>▼</p></section>
+   <Panel id="about" i={1} side={1}><About/></Panel>
+   <Panel id="works" i={2} side={1}><Works glow={setTint}/></Panel>
+   <Panel id="art" i={3} side={-1}><Art zoom={setZoom}/></Panel>
+   <Panel id="audio" i={4} side={1}><Audio/></Panel>
+   <Panel id="achieve" i={5} side={-1}><Achieve/><div id="quests"><h3 className="d text-3xl mb-3">Currently working on</h3><Quests/></div></Panel>
+   <Wide id="skills" i={6}><Skills glow={setTint}/></Wide>
+   <section id="archive" className="relative min-h-screen px-5 pr-12 md:px-16 py-28"><div className="relative z-10 pointer-events-auto max-w-5xl mx-auto"><div className="rv"><Head>Archive</Head></div><Archive/></div></section>
+   <Wide id="resume" i={8}><div className="border-2 p-2 mb-24" style={{borderColor:Au}}><Resume/></div><div id="contact" className="scroll-mt-24"><h3 className="d text-5xl text-center mb-6">Queue</h3><Contact/></div></Wide>
+  </div>
+  {zoom&&<button aria-label="Close image" onClick={()=>setZoom(null)} className="page fixed inset-0 z-50 bg-[#f5f2ea]/95 p-10"><div className="w-full h-full border-2 flex items-end p-6 d text-4xl text-[#161925]" style={{...art(zoom.c,zoom.i),borderColor:Au}}>Sketch {zoom.i+1}: add your artwork. Click to close.</div></button>}
+ </main>;
+}
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script></body></html>
