@@ -19,7 +19,9 @@ newdesk.glb
 Gemini_Generated_Image.png
 download.png
 
-# OS / editor clutter
+# OS / editor clutter & temporary import CSVs
+letterboxd-*.csv
+series-diary.csv
 .DS_Store
 Thumbs.db
 desktop.ini

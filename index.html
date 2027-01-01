@@ -159,6 +159,46 @@ html.dark .hero-fade{opacity:0;visibility:hidden}
 @keyframes hexPulse{50%{transform:rotate(45deg) scale(1.4);opacity:.55}}
 .hex-bar{width:min(260px,68vw);height:2px;background:var(--ink-line);overflow:hidden;position:relative}
 .hex-bar-fill{position:absolute;inset:0;transform-origin:left center;background:linear-gradient(90deg,#0077b6,var(--gold));box-shadow:0 0 12px var(--gold);transition:transform .2s ease-out}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.mob-nav{scrollbar-width:none;-ms-overflow-style:none}.mob-nav::-webkit-scrollbar{display:none}
+.mob-pin{position:fixed;top:0;left:0;display:none;align-items:center;gap:5px;padding:5px 8px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:rgba(var(--scrim-rgb),.86);border:1px solid var(--gold-border);box-shadow:0 6px 16px -8px rgba(0,0,0,.6);white-space:nowrap;pointer-events:auto;cursor:pointer;will-change:transform;line-height:1}
+.mob-pin i{width:5px;height:5px;border-radius:50%;flex:none}
+.mob-pin:active{transform-origin:center;filter:brightness(1.2)}
+/* Mobile performance & touch layout tuning (leaves desktop untouched) */
+@media(max-width:767px),(pointer:coarse){
+ :root{
+  --glass-a:rgba(232,235,240,.88);
+  --glass-b:rgba(210,214,220,.82);
+  --glass-filter:blur(10px) saturate(125%);
+  --scrim-filter:blur(10px);
+  --btn-bg:rgba(232,235,240,.88);
+  --btn-filter:none;
+ }
+ html.dark{
+  --glass-a:rgba(10,14,24,.88);
+  --glass-b:rgba(6,8,15,.82);
+  --glass-filter:blur(10px) saturate(125%);
+  --scrim-filter:blur(10px);
+  --btn-bg:rgba(12,16,28,.86);
+  --btn-filter:none;
+ }
+ .btn{-webkit-backdrop-filter:none;backdrop-filter:none}
+ input,textarea{-webkit-backdrop-filter:none;backdrop-filter:none;font-size:16px}
+}
+@media(max-width:767px){
+ /* Scale rem-based UI (headings, cards, spacing, icons) down by ~1.5x on phones */
+ html{font-size:11px}
+ .mi{letter-spacing:.16em;font-size:7.5px}
+ .btn{padding:6.5px 10px;font-size:7.5px;letter-spacing:.14em}
+ .btn:before,.btn:after{width:7px;height:7px;border-width:1px}
+ .btn:before{border-width:1px 0 0 1px}.btn:after{border-width:0 1px 1px 0}
+ .theme-btn{padding:6.5px 9px;gap:3.5px}
+ .mob-pin{padding:4px 6.5px;font-size:7px;letter-spacing:.1em;gap:4px}
+ .mob-pin i{width:4px;height:4px}
+ .deck-stage{height:clamp(260px,42svh,315px);max-width:290px}
+ .deck-card{width:calc(100% - 34px);height:calc(100% - 20px)}
+ .scrim-r,.scrim-l{height:70vh}
+}
 </style></head><body><div id="root"></div><div id="cur"></div>
 <script type="text/babel" data-presets="react">
 const {useState,useEffect,useRef}=React;
@@ -170,8 +210,9 @@ const TABLE_URL="./model.glb";
 const PROPS_CFG=[
  {key:"glasses", id:"about", label:"About me", url:"./glasses.glb", hitScale:1.35, hitMin:0.75},
  {key:"laptop", id:"works", label:"Projects and works", url:"./laptop.glb", exactHit:true},
+ {key:"rubix", id:"mini", label:"Mini projects", url:"./rubix.glb", hitScale:1.35, hitMin:0.65},
  {key:"sketchbook", id:"art", label:"My sketchbook", url:"./sketchbook.glb"},
- {key:"headphones", id:"audio", label:"Music taste", url:"./headphones.glb", hitScale:1.45, hitMin:0.75},
+ {key:"headphones", id:"audio", label:"Taste", url:"./headphones.glb", hitScale:1.45, hitMin:0.75},
  {key:"phone", id:"contact", label:"Contact me", url:"./phone.glb", hitScale:1.3, hitMin:0.65}
  /* Add your next Blender exports here — just one line each:
  ,{key:"medal", id:"achieve", label:"Medal: achievements", url:"./medal.glb"}
@@ -188,11 +229,46 @@ const SCENE_SHIFT_Z=40;
 
 /* ===== EDIT YOUR PORTFOLIO CONTENT HERE ===== */
 const ME={name:"Sanchit Kiran Wagh",title:"Python Developer · Motion & Design",email:"sanchitgsmb@gmail.com",
-socials:[["GitHub","https://github.com/sudo-sanchit"],["LinkedIn","https://linkedin.com/"],["Instagram","https://instagram.com/usersanchit"],["Spotify","https://open.spotify.com/user/31akscg32gn4kocnotuljjc6qski"]]};
+socials:[["GitHub","https://github.com/sudo-sanchit"],["LinkedIn","https://linkedin.com/"],["Instagram","https://instagram.com/usersanchit"],["Spotify","https://open.spotify.com/user/31akscg32gn4kocnotuljjc6qski"],["Letterboxd","https://letterboxd.com/cinesanchit/"]]};
 /* Piltover Daylight Accents (auto-brightened in CSS/WebGL when dark mode is active) */
 const G="#0d9468",C="#0077b6",V="#7c3aed",Au="#9a7328";
-const PAGES={about:["About me",V],works:["Missions",C],art:["Sketches & art",V],audio:["Through My Buds",G],achieve:["Achievements",Au],quests:["Active quests",C],skills:["Abilities",G],archive:["Archive",Au],resume:["Dossier",C],contact:["Queue",Au]};
-const WORKS=[1,2,3,4].map(i=>({n:`Project ${i} (placeholder)`,d:"One or two lines on the problem, your role and the result.",t:[["Python","Scripting"],["C++","Learning"],["JavaScript","HTML"],["After Effects","Photoshop"]][i-1],c:[C,V,G,Au][i-1],u:""}));
+const PAGES={about:["About me",V],works:["Projects",C],mini:["Mini projects",Au],art:["Sketches & art",V],audio:["Taste",G],achieve:["Achievements",Au],quests:["Active quests",C],skills:["Abilities",G],archive:["Archive",Au],resume:["Dossier",C],contact:["Queue",Au]};
+const WORKS=[
+ {
+  n:"Project 1 (placeholder)",slug:"project-1",year:"2026",status:"Placeholder",role:"Developer",
+  d:"One or two lines on the problem, your role and the result.",
+  overview:"Replace this with the full story behind your project — what problem it solves, how you built it, and what you learned along the way.",
+  features:["Core feature or highlight #1 (placeholder)","Key technical detail or workflow #2 (placeholder)","Result, impact or takeaway #3 (placeholder)"],
+  t:["Python","Scripting"],c:C,u:"",repo:"",img:""
+ },
+ {
+  n:"Project 2 (placeholder)",slug:"project-2",year:"2026",status:"Placeholder",role:"Developer",
+  d:"One or two lines on the problem, your role and the result.",
+  overview:"Replace this with the full story behind your project — what problem it solves, how you built it, and what you learned along the way.",
+  features:["Core feature or highlight #1 (placeholder)","Key technical detail or workflow #2 (placeholder)","Result, impact or takeaway #3 (placeholder)"],
+  t:["C++","Learning"],c:V,u:"",repo:"",img:""
+ },
+ {
+  n:"Project 3 (placeholder)",slug:"project-3",year:"2026",status:"Placeholder",role:"Developer",
+  d:"One or two lines on the problem, your role and the result.",
+  overview:"Replace this with the full story behind your project — what problem it solves, how you built it, and what you learned along the way.",
+  features:["Core feature or highlight #1 (placeholder)","Key technical detail or workflow #2 (placeholder)","Result, impact or takeaway #3 (placeholder)"],
+  t:["JavaScript","HTML"],c:G,u:"",repo:"",img:""
+ },
+ {
+  n:"Project 4 (placeholder)",slug:"project-4",year:"2026",status:"Placeholder",role:"Creator",
+  d:"One or two lines on the problem, your role and the result.",
+  overview:"Replace this with the full story behind your project — what problem it solves, how you built it, and what you learned along the way.",
+  features:["Core feature or highlight #1 (placeholder)","Key technical detail or workflow #2 (placeholder)","Result, impact or takeaway #3 (placeholder)"],
+  t:["After Effects","Photoshop"],c:Au,u:"",repo:"",img:""
+ }
+];
+const MINI_PROJECTS=[
+ {n:"Mini Build 01",d:"Quick script, experiment or weekend tool (placeholder).",t:["Python"],c:G,u:""},
+ {n:"Mini Build 02",d:"Small UI sketch or browser widget (placeholder).",t:["JS","HTML"],c:C,u:""},
+ {n:"Mini Build 03",d:"Short automation or AI workflow (placeholder).",t:["Python","AI"],c:Au,u:""},
+ {n:"Mini Build 04",d:"Motion test or tiny 3D study (placeholder).",t:["Blender"],c:V,u:""}
+];
 const SKILLS=[["Python","◈",85,G,"Comfortable with Python development & scripting"],["C++ / Java / JS","⬡",55,C,"Currently learning C++, Java, JavaScript & HTML"],["Creative Tools","✦",80,V,"Blender, After Effects, Photoshop, Premiere Pro, CapCut, Canva & Cinema 4D"],["AI Tools","◇",90,Au,"Gemini, Claude, ChatGPT, Perplexity & Google Flow"],["Dev & Office","▣",75,"#c2256b","VS Code, Android Studio, Replit, Git, GitHub, Word, Excel & PowerPoint"]];
 const TIME=[["Milestone","Joined GitHub (@sudo-sanchit)","2026-09-20"],["Education","Degree name (placeholder)","College, 20XX–20XX"],["Experience","Role title (placeholder)","Company, 20XX"],["Certification","Certification (placeholder)","Provider, 20XX"]];
 const AWARDS=[["Hackathon finalist","Legendary",Au],["First shipped app","Epic",V],["100-day streak","Rare",C],["Open-source PR","Uncommon",G]];
@@ -215,6 +291,158 @@ const SPOTIFY={
   {id:"3fZ3AJqlvr0DjxjfXjDUUA",name:"idkman.",tracks:12,cover:"https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84167c3a7a835b763cef950df4"}
  ]
 };
+const MOVIES={
+ handle:"Sanchit (@cinesanchit)",
+ stats:"143 films · 140 rated · 55 in 2026",
+ avatar:"https://a.ltrbxd.com/resized/avatar/upload/3/7/6/9/3/1/6/7/shard/avtr-0-220-0-220-crop.jpg?v=11e77e9bf1",
+ profileUrl:"https://letterboxd.com/cinesanchit/",
+ items:[
+  {t:"Atonement",year:"2007",genre:"Romance",rating:"★★★★★",kind:"Film",status:"Favorite",c:G,img:"https://a.ltrbxd.com/resized/sm/upload/44/vx/ah/pc/quaWuwYZd8IbZMCOhW3CZEvyCWJ-0-150-0-225-crop.jpg?v=690eaa9389",u:"https://letterboxd.com/film/atonement/"},
+  {t:"Project Hail Mary",year:"2026",genre:"Sci-Fi",rating:"★★★★½",kind:"Film",status:"Favorite",c:C,img:"https://a.ltrbxd.com/resized/film-poster/6/1/1/2/8/8/611288-project-hail-mary-0-150-0-225-crop.jpg?v=ac31b6ec03",u:"https://letterboxd.com/film/project-hail-mary/"},
+  {t:"(500) Days of Summer",year:"2009",genre:"Romance",rating:"★★★★½",kind:"Film",status:"Favorite",c:C,img:"https://a.ltrbxd.com/resized/film-poster/3/9/3/5/0/39350--500-days-of-summer-0-150-0-225-crop.jpg?v=05995ae0b3",u:"https://letterboxd.com/film/500-days-of-summer/"},
+  {t:"Obsession",year:"2026",genre:"Horror",rating:"★★★★½",kind:"Film",status:"Watched",liked:true,c:V,img:"https://a.ltrbxd.com/resized/film-poster/1/2/3/4/4/7/2/1234472-obsession-2025-2-0-150-0-225-crop.jpg?v=cff6fc00b6",u:"https://letterboxd.com/film/obsession-2025/"},
+  {t:"Resident Evil",year:"2026",genre:"Horror",rating:"★★★★½",kind:"Film",status:"Watched",c:V,img:"https://a.ltrbxd.com/resized/film-poster/1/3/0/2/7/1/7/1302717-untitled-resident-evil-reboot-0-70-0-105-crop.jpg?v=a688bf1bc7",u:"https://letterboxd.com/film/resident-evil-2026/"},
+  {t:"Tumbbad",year:"2018",genre:"Horror",rating:"★★★★½",kind:"Film",status:"Watched",c:Au,img:"https://a.ltrbxd.com/resized/film-poster/4/6/8/1/9/5/468195-tumbbad-0-70-0-105-crop.jpg?v=c48f92ce1f",u:"https://letterboxd.com/film/tumbbad/"},
+  {t:"Me Before You",year:"2016",genre:"Romance",rating:"★★★★½",kind:"Film",status:"Watched",c:V,img:"https://a.ltrbxd.com/resized/film-poster/2/2/3/3/9/3/223393-me-before-you-0-70-0-105-crop.jpg?v=710c5c01aa",u:"https://letterboxd.com/film/me-before-you/"},
+  {t:"The Martian",year:"2015",genre:"Sci-Fi",rating:"★★★★½",kind:"Film",status:"Watched",c:Au,img:"https://a.ltrbxd.com/resized/film-poster/2/1/1/5/1/1/211511-the-martian-0-70-0-105-crop.jpg?v=71ca0c832e",u:"https://letterboxd.com/film/the-martian/"},
+  {t:"Avatar",year:"2009",genre:"Sci-Fi",rating:"★★★★½",kind:"Film",status:"Watched",c:C,img:"",u:"https://letterboxd.com/film/avatar/"},
+  {t:"Notting Hill",year:"1999",genre:"Romance",rating:"★★★★½",kind:"Film",status:"Watched",c:Au,img:"",u:"https://letterboxd.com/film/notting-hill/"},
+  {t:"Titanic",year:"1997",genre:"Romance",rating:"★★★★½",kind:"Film",status:"Watched",c:C,img:"",u:"https://letterboxd.com/film/titanic-1997/"},
+  {t:"Avengers: Doomsday",year:"2026",genre:"Action",rating:"★★★★",kind:"Film",status:"Watched",c:G,img:"https://a.ltrbxd.com/resized/film-poster/9/0/3/8/8/9/903889-avengers-doomsday-0-70-0-105-crop.jpg?v=200498b411",u:"https://letterboxd.com/film/avengers-doomsday/"},
+  {t:"Evil Dead Burn",year:"2026",genre:"Horror",rating:"★★★★",kind:"Film",status:"Watched",c:V,img:"https://a.ltrbxd.com/resized/film-poster/1/0/9/7/0/2/2/1097022-evil-dead-burn-0-70-0-105-crop.jpg?v=398ff82d46",u:"https://letterboxd.com/film/evil-dead-burn/"},
+  {t:"If Wishes Could Kill",year:"2026",genre:"Horror",rating:"★★★★",kind:"Series",status:"Watched",liked:true,c:V,img:"https://a.ltrbxd.com/resized/film-poster/1/5/4/5/4/1/3/1545413-if-wishes-could-kill-0-150-0-225-crop.jpg?v=ceb3faa538",u:""},
+  {t:"Other Mommy",year:"2026",genre:"Horror",rating:"★★★★",kind:"Film",status:"Watched",c:V,img:"https://a.ltrbxd.com/resized/film-poster/1/2/8/4/4/8/0/1284480-other-mommy-0-150-0-225-crop.jpg?v=297427826f",u:"https://letterboxd.com/film/other-mommy/"},
+  {t:"Avatar: Fire and Ash",year:"2025",genre:"Sci-Fi",rating:"★★★★",kind:"Film",status:"Watched",c:C,img:"https://a.ltrbxd.com/resized/film-poster/7/0/0/0/7/70007-avatar-fire-and-ash-0-70-0-105-crop.jpg?v=5d2f8b35b1",u:"https://letterboxd.com/film/avatar-fire-and-ash/"},
+  {t:"Final Destination Bloodlines",year:"2025",genre:"Horror",rating:"★★★★",kind:"Film",status:"Watched",c:V,img:"https://a.ltrbxd.com/resized/film-poster/5/0/2/6/2/2/502622-final-destination-bloodlines-0-70-0-105-crop.jpg?v=3c04d3a110",u:"https://letterboxd.com/film/final-destination-bloodlines/"},
+  {t:"Jurassic World Rebirth",year:"2025",genre:"Sci-Fi",rating:"★★★★",kind:"Film",status:"Watched",c:G,img:"https://a.ltrbxd.com/resized/film-poster/1/1/1/7/9/2/6/1117926-jurassic-world-rebirth-0-70-0-105-crop.jpg?v=1dbc19cf2f",u:"https://letterboxd.com/film/jurassic-world-rebirth/"},
+  {t:"When Life Gives You Tangerines",year:"2025",genre:"Drama",rating:"★★★★",kind:"Series",status:"Watched",c:G,img:"https://a.ltrbxd.com/resized/film-poster/1/3/3/1/3/1/1/1331311-when-life-gives-you-tangerines-2025-0-70-0-105-crop.jpg?v=55d62126ab",u:""},
+  {t:"All of Us Are Dead",year:"2022–",genre:"Horror",rating:"★★★★",kind:"Series",status:"Watched",c:V,img:"https://a.ltrbxd.com/resized/film-poster/8/3/9/7/9/5/839795-all-of-us-are-dead-0-70-0-105-crop.jpg?v=eb6b344ad3",u:""},
+  {t:"Avatar: The Way of Water",year:"2022",genre:"Sci-Fi",rating:"★★★★",kind:"Film",status:"Watched",c:C,img:"https://a.ltrbxd.com/resized/film-poster/6/3/0/5/8/63058-avatar-the-way-of-water-0-70-0-105-crop.jpg?v=cc3269e69d",u:"https://letterboxd.com/film/avatar-the-way-of-water/"},
+  {t:"Jurassic World Dominion",year:"2022",genre:"Sci-Fi",rating:"★★★★",kind:"Film",status:"Watched",c:C,img:"https://a.ltrbxd.com/resized/film-poster/4/3/7/0/5/0/437050-jurassic-world-dominion-0-70-0-105-crop.jpg?v=7e84c73412",u:"https://letterboxd.com/film/jurassic-world-dominion/"},
+  {t:"M3GAN",year:"2022",genre:"Horror",rating:"★★★★",kind:"Film",status:"Watched",c:V,img:"https://a.ltrbxd.com/resized/film-poster/4/6/5/6/4/9/465649-m3gan-0-70-0-105-crop.jpg?v=e0df89bac5",u:"https://letterboxd.com/film/m3gan/"},
+  {t:"Spider-Man: No Way Home",year:"2021",genre:"Action",rating:"★★★★",kind:"Film",status:"Watched",c:V,img:"https://a.ltrbxd.com/resized/film-poster/5/6/0/7/8/7/560787-spider-man-no-way-home-0-70-0-105-crop.jpg?v=a336d4f40c",u:"https://letterboxd.com/film/spider-man-no-way-home/"},
+  {t:"Aladdin",year:"2019",genre:"Fantasy",rating:"★★★★",kind:"Film",status:"Watched",c:V,img:"https://a.ltrbxd.com/resized/film-poster/3/5/4/5/3/8/354538-aladdin-0-70-0-105-crop.jpg?v=b0c1f0cc74",u:"https://letterboxd.com/film/aladdin-2019/"},
+  {t:"Spider-Man: Far From Home",year:"2019",genre:"Action",rating:"★★★★",kind:"Film",status:"Watched",c:Au,img:"https://a.ltrbxd.com/resized/film-poster/3/6/2/9/7/7/362977-spider-man-far-from-home-0-70-0-105-crop.jpg?v=d139fbf2ae",u:"https://letterboxd.com/film/spider-man-far-from-home/"},
+  {t:"Jurassic World: Fallen Kingdom",year:"2018",genre:"Sci-Fi",rating:"★★★★",kind:"Film",status:"Watched",c:Au,img:"https://a.ltrbxd.com/resized/film-poster/2/8/1/5/2/9/281529-jurassic-world-fallen-kingdom-0-70-0-105-crop.jpg?v=b0c50b6d29",u:"https://letterboxd.com/film/jurassic-world-fallen-kingdom/"},
+  {t:"Jumanji: Welcome to the Jungle",year:"2017",genre:"Adventure",rating:"★★★★",kind:"Film",status:"Watched",c:G,img:"https://a.ltrbxd.com/resized/sm/upload/j1/1c/as/56/bUzOyCgsb6FLXco6mxaNufY0joi-0-70-0-105-crop.jpg?v=42a89a6ebb",u:"https://letterboxd.com/film/jumanji-welcome-to-the-jungle/"},
+  {t:"Stranger Things",year:"2016–2025",genre:"Sci-Fi",rating:"★★★★",kind:"Series",status:"Watched",c:V,img:"https://a.ltrbxd.com/resized/film-poster/1/3/2/1/5/1/132151-stranger-things-0-150-0-225-crop.jpg?v=c8dcef89a7",u:""},
+  {t:"Train to Busan",year:"2016",genre:"Horror",rating:"★★★★",kind:"Film",status:"Watched",liked:true,c:G,img:"https://a.ltrbxd.com/resized/film-poster/3/3/0/9/1/2/330912-train-to-busan-0-70-0-105-crop.jpg?v=c85e151cfe",u:"https://letterboxd.com/film/train-to-busan/"},
+  {t:"Jurassic World",year:"2015",genre:"Sci-Fi",rating:"★★★★",kind:"Film",status:"Watched",c:G,img:"https://a.ltrbxd.com/resized/film-poster/1/0/4/1/7/4/104174-jurassic-world-0-70-0-105-crop.jpg?v=bb94ee6774",u:"https://letterboxd.com/film/jurassic-world/"},
+  {t:"Interstellar",year:"2014",genre:"Sci-Fi",rating:"★★★★",kind:"Film",status:"Watched",c:Au,img:"",u:"https://letterboxd.com/film/interstellar/"},
+  {t:"Love, Rosie",year:"2014",genre:"Romance",rating:"★★★★",kind:"Film",status:"Watched",c:Au,img:"",u:"https://letterboxd.com/film/love-rosie/"},
+  {t:"The Fault in Our Stars",year:"2014",genre:"Romance",rating:"★★★★",kind:"Film",status:"Watched",c:C,img:"",u:"https://letterboxd.com/film/the-fault-in-our-stars/"},
+  {t:"The Maze Runner",year:"2014",genre:"Sci-Fi",rating:"★★★★",kind:"Film",status:"Watched",c:G,img:"",u:"https://letterboxd.com/film/the-maze-runner/"},
+  {t:"Ramaiya Vastavaiya",year:"2013",genre:"Romance",rating:"★★★★",kind:"Film",status:"Watched",c:G,img:"",u:"https://letterboxd.com/film/ramaiya-vastavaiya/"},
+  {t:"Life of Pi",year:"2012",genre:"Drama",rating:"★★★★",kind:"Film",status:"Watched",c:C,img:"",u:"https://letterboxd.com/film/life-of-pi/"},
+  {t:"The Amazing Spider-Man",year:"2012",genre:"Action",rating:"★★★★",kind:"Film",status:"Watched",c:C,img:"",u:"https://letterboxd.com/film/the-amazing-spider-man/"},
+  {t:"Final Destination 5",year:"2011",genre:"Horror",rating:"★★★★",kind:"Film",status:"Watched",c:C,img:"",u:"https://letterboxd.com/film/final-destination-5/"},
+  {t:"The Final Destination",year:"2009",genre:"Horror",rating:"★★★★",kind:"Film",status:"Watched",c:G,img:"",u:"https://letterboxd.com/film/the-final-destination/"},
+  {t:"The Darjeeling Limited",year:"2007",genre:"Drama",rating:"★★★★",kind:"Film",status:"Watched",c:Au,img:"",u:"https://letterboxd.com/film/the-darjeeling-limited/"},
+  {t:"Final Destination 3",year:"2006",genre:"Horror",rating:"★★★★",kind:"Film",status:"Watched",c:Au,img:"",u:"https://letterboxd.com/film/final-destination-3/"},
+  {t:"King Kong",year:"2005",genre:"Adventure",rating:"★★★★",kind:"Film",status:"Watched",c:Au,img:"",u:"https://letterboxd.com/film/king-kong-2005/"},
+  {t:"Eternal Sunshine of the Spotless Mind",year:"2004",genre:"Romance",rating:"★★★★",kind:"Film",status:"Watched",c:C,img:"",u:"https://letterboxd.com/film/eternal-sunshine-of-the-spotless-mind/"},
+  {t:"The Notebook",year:"2004",genre:"Romance",rating:"★★★★",kind:"Film",status:"Watched",liked:true,c:V,img:"",u:"https://letterboxd.com/film/the-notebook/"},
+  {t:"Final Destination 2",year:"2003",genre:"Horror",rating:"★★★★",kind:"Film",status:"Watched",c:V,img:"",u:"https://letterboxd.com/film/final-destination-2/"},
+  {t:"28 Days Later",year:"2002",genre:"Horror",rating:"★★★★",kind:"Film",status:"Watched",c:G,img:"",u:"https://letterboxd.com/film/28-days-later/"},
+  {t:"Spider-Man",year:"2002",genre:"Action",rating:"★★★★",kind:"Film",status:"Watched",c:C,img:"",u:"https://letterboxd.com/film/spider-man/"},
+  {t:"Jurassic Park III",year:"2001",genre:"Sci-Fi",rating:"★★★★",kind:"Film",status:"Watched",c:C,img:"",u:"https://letterboxd.com/film/jurassic-park-iii/"},
+  {t:"Final Destination",year:"2000",genre:"Horror",rating:"★★★★",kind:"Film",status:"Watched",c:C,img:"",u:"https://letterboxd.com/film/final-destination/"},
+  {t:"The Matrix",year:"1999",genre:"Sci-Fi",rating:"★★★★",kind:"Film",status:"Watched",c:G,img:"",u:"https://letterboxd.com/film/the-matrix/"},
+  {t:"The Lost World: Jurassic Park",year:"1997",genre:"Sci-Fi",rating:"★★★★",kind:"Film",status:"Watched",c:G,img:"",u:"https://letterboxd.com/film/the-lost-world-jurassic-park/"},
+  {t:"Jurassic Park",year:"1993",genre:"Sci-Fi",rating:"★★★★",kind:"Film",status:"Watched",c:G,img:"",u:"https://letterboxd.com/film/jurassic-park/"},
+  {t:"28 Years Later: The Bone Temple",year:"2026",genre:"Horror",rating:"★★★½",kind:"Film",status:"Watched",c:V,img:"https://a.ltrbxd.com/resized/film-poster/1/1/5/6/4/0/9/1156409-28-years-later-the-bone-temple-0-70-0-105-crop.jpg?v=131058c6ff",u:"https://letterboxd.com/film/28-years-later-the-bone-temple/"},
+  {t:"Dhurandhar: The Revenge",year:"2026",genre:"Action",rating:"★★★½",kind:"Film",status:"Watched",c:C,img:"https://a.ltrbxd.com/resized/film-poster/1/4/5/4/1/5/1/1454151-dhurandhar-the-revenge-0-70-0-105-crop.jpg?v=567766a7ed",u:"https://letterboxd.com/film/dhurandhar-the-revenge/"},
+  {t:"Ramayana: Part One",year:"2026",genre:"Epic",rating:"★★★½",kind:"Film",status:"Watched",c:Au,img:"https://a.ltrbxd.com/resized/film-poster/5/8/2/4/6/6/582466-ramayana-rise-of-a-legend-0-70-0-105-crop.jpg?v=68491e1f52",u:"https://letterboxd.com/film/ramayana-rise-of-a-legend/"},
+  {t:"Spider-Man: Brand New Day",year:"2026",genre:"Action",rating:"★★★½",kind:"Film",status:"Watched",c:C,img:"https://a.ltrbxd.com/resized/film-poster/8/7/2/8/7/1/872871-spider-man-brand-new-day-0-70-0-105-crop.jpg?v=ebe6beb4fc",u:"https://letterboxd.com/film/spider-man-brand-new-day/"},
+  {t:"The Odyssey",year:"2026",genre:"Epic",rating:"★★★½",kind:"Film",status:"Watched",c:Au,img:"https://a.ltrbxd.com/resized/film-poster/1/2/5/5/3/9/4/1255394-the-odyssey-2026-0-70-0-105-crop.jpg?v=1eed046d0c",u:"https://letterboxd.com/film/the-odyssey-2026/"},
+  {t:"28 Years Later",year:"2025",genre:"Horror",rating:"★★★½",kind:"Film",status:"Watched",c:Au,img:"https://a.ltrbxd.com/resized/film-poster/9/9/2/7/8/6/992786-28-years-later-0-70-0-105-crop.jpg?v=014e09c066",u:"https://letterboxd.com/film/28-years-later/"},
+  {t:"Nosferatu",year:"2024",genre:"Horror",rating:"★★★½",kind:"Film",status:"Watched",c:C,img:"https://a.ltrbxd.com/resized/film-poster/3/5/9/5/0/5/359505-nosferatu-2024-0-70-0-105-crop.jpg?v=a12d4ad648",u:"https://letterboxd.com/film/nosferatu-2024/"},
+  {t:"Evil Dead Rise",year:"2023",genre:"Horror",rating:"★★★½",kind:"Film",status:"Watched",c:C,img:"https://a.ltrbxd.com/resized/film-poster/6/3/6/7/6/1/636761-evil-dead-rise-0-70-0-105-crop.jpg?v=51a7fe0b29",u:"https://letterboxd.com/film/evil-dead-rise/"},
+  {t:"Smile",year:"2022",genre:"Horror",rating:"★★★½",kind:"Film",status:"Watched",c:V,img:"https://a.ltrbxd.com/resized/film-poster/7/9/3/8/8/3/793883-smile-0-70-0-105-crop.jpg?v=54791d7575",u:"https://letterboxd.com/film/smile-2022/"},
+  {t:"Weak Hero Class 1",year:"2022",genre:"Action",rating:"★★★½",kind:"Series",status:"Watched",c:C,img:"https://a.ltrbxd.com/resized/film-poster/9/4/7/9/0/2/947902-weak-hero-class-1-0-70-0-105-crop.jpg?v=93647823c6",u:""},
+  {t:"Squid Game",year:"2021–2025",genre:"Thriller",rating:"★★★½",kind:"Series",status:"Watched",c:C,img:"https://a.ltrbxd.com/resized/film-poster/7/8/7/1/8/1/787181-squid-game-0-70-0-105-crop.jpg?v=30df565bc3",u:""},
+  {t:"Vincenzo",year:"2021",genre:"Crime",rating:"★★★½",kind:"Series",status:"Watched",c:Au,img:"https://a.ltrbxd.com/resized/film-poster/7/4/1/2/2/6/741226-vincenzo-0-70-0-105-crop.jpg?v=687cb552a6",u:""},
+  {t:"Jumanji: The Next Level",year:"2019",genre:"Adventure",rating:"★★★½",kind:"Film",status:"Watched",c:Au,img:"https://a.ltrbxd.com/resized/film-poster/4/4/1/8/6/2/441862-jumanji-the-next-level-0-70-0-105-crop.jpg?v=f233388973",u:"https://letterboxd.com/film/jumanji-the-next-level/"},
+  {t:"Happy Death Day",year:"2017",genre:"Horror",rating:"★★★½",kind:"Film",status:"Watched",c:Au,img:"https://a.ltrbxd.com/resized/sm/upload/zf/k0/fc/si/cTaEIUYTt52ooq9quVbAQ7NpGwo-0-70-0-105-crop.jpg?v=7b51a4b743",u:"https://letterboxd.com/film/happy-death-day/"},
+  {t:"Kong: Skull Island",year:"2017",genre:"Adventure",rating:"★★★½",kind:"Film",status:"Watched",c:G,img:"https://a.ltrbxd.com/resized/film-poster/2/2/0/0/8/0/220080-kong-skull-island-0-70-0-105-crop.jpg?v=71e0e3ba82",u:"https://letterboxd.com/film/kong-skull-island/"},
+  {t:"Spider-Man: Homecoming",year:"2017",genre:"Action",rating:"★★★½",kind:"Film",status:"Watched",c:C,img:"https://a.ltrbxd.com/resized/film-poster/2/4/2/7/1/0/242710-spider-man-homecoming-0-70-0-105-crop.jpg?v=61e8c57229",u:"https://letterboxd.com/film/spider-man-homecoming/"},
+  {t:"Guardians of the Galaxy",year:"2014",genre:"Sci-Fi",rating:"★★★½",kind:"Film",status:"Watched",c:V,img:"",u:"https://letterboxd.com/film/guardians-of-the-galaxy/"},
+  {t:"The Amazing Spider-Man 2",year:"2014",genre:"Action",rating:"★★★½",kind:"Film",status:"Watched",c:V,img:"",u:"https://letterboxd.com/film/the-amazing-spider-man-2/"},
+  {t:"Evil Dead",year:"2013",genre:"Horror",rating:"★★★½",kind:"Film",status:"Watched",c:G,img:"",u:"https://letterboxd.com/film/evil-dead/"},
+  {t:"The Conjuring",year:"2013",genre:"Horror",rating:"★★★½",kind:"Film",status:"Watched",c:V,img:"",u:"https://letterboxd.com/film/the-conjuring/"},
+  {t:"Sinister",year:"2012",genre:"Horror",rating:"★★★½",kind:"Film",status:"Watched",c:C,img:"",u:"https://letterboxd.com/film/sinister/"},
+  {t:"The Cabin in the Woods",year:"2011",genre:"Horror",rating:"★★★½",kind:"Film",status:"Watched",c:G,img:"",u:"https://letterboxd.com/film/the-cabin-in-the-woods/"},
+  {t:"Black Swan",year:"2010",genre:"Thriller",rating:"★★★½",kind:"Film",status:"Watched",c:V,img:"",u:"https://letterboxd.com/film/black-swan/"},
+  {t:"Inception",year:"2010",genre:"Sci-Fi",rating:"★★★½",kind:"Film",status:"Watched",c:C,img:"",u:"https://letterboxd.com/film/inception/"},
+  {t:"3 Idiots",year:"2009",genre:"Comedy",rating:"★★★½",kind:"Film",status:"Watched",c:G,img:"",u:"https://letterboxd.com/film/3-idiots/"},
+  {t:"Jennifer's Body",year:"2009",genre:"Horror",rating:"★★★½",kind:"Film",status:"Watched",c:V,img:"",u:"https://letterboxd.com/film/jennifers-body/"},
+  {t:"Journey to the Center of the Earth",year:"2008",genre:"Adventure",rating:"★★★½",kind:"Film",status:"Watched",c:C,img:"",u:"https://letterboxd.com/film/journey-to-the-center-of-the-earth-2008/"},
+  {t:"The Dark Knight",year:"2008",genre:"Action",rating:"★★★½",kind:"Film",status:"Watched",c:C,img:"",u:"https://letterboxd.com/film/the-dark-knight/"},
+  {t:"28 Weeks Later",year:"2007",genre:"Horror",rating:"★★★½",kind:"Film",status:"Watched",c:C,img:"",u:"https://letterboxd.com/film/28-weeks-later/"},
+  {t:"Jab We Met",year:"2007",genre:"Romance",rating:"★★★½",kind:"Film",status:"Watched",c:V,img:"",u:"https://letterboxd.com/film/jab-we-met/"},
+  {t:"Spider-Man 3",year:"2007",genre:"Action",rating:"★★★½",kind:"Film",status:"Watched",c:V,img:"",u:"https://letterboxd.com/film/spider-man-3/"},
+  {t:"Pride & Prejudice",year:"2005",genre:"Romance",rating:"★★★½",kind:"Film",status:"Watched",c:Au,img:"",u:"https://letterboxd.com/film/pride-prejudice/"},
+  {t:"50 First Dates",year:"2004",genre:"Romance",rating:"★★★½",kind:"Film",status:"Watched",c:G,img:"",u:"https://letterboxd.com/film/50-first-dates/"},
+  {t:"Spider-Man 2",year:"2004",genre:"Action",rating:"★★★½",kind:"Film",status:"Watched",c:C,img:"",u:"https://letterboxd.com/film/spider-man-2/"},
+  {t:"How to Lose a Guy in 10 Days",year:"2003",genre:"Romance",rating:"★★★½",kind:"Film",status:"Watched",c:Au,img:"",u:"https://letterboxd.com/film/how-to-lose-a-guy-in-10-days/"},
+  {t:"10 Things I Hate About You",year:"1999",genre:"Romance",rating:"★★★½",kind:"Film",status:"Watched",c:G,img:"",u:"https://letterboxd.com/film/10-things-i-hate-about-you/"},
+  {t:"Before Sunrise",year:"1995",genre:"Romance",rating:"★★★½",kind:"Film",status:"Watched",c:Au,img:"",u:"https://letterboxd.com/film/before-sunrise/"},
+  {t:"Backrooms",year:"2026",genre:"Horror",rating:"★★★",kind:"Film",status:"Watched",c:Au,img:"https://a.ltrbxd.com/resized/film-poster/9/7/6/4/1/9/976419-backrooms-2026-0-70-0-105-crop.jpg?v=f7a99e3fc8",u:"https://letterboxd.com/film/backrooms-2026/"},
+  {t:"King",year:"2026",genre:"Action",rating:"★★★",kind:"Film",status:"Watched",c:Au,img:"https://a.ltrbxd.com/resized/film-poster/1/0/3/1/9/0/9/1031909-king-2026-0-70-0-105-crop.jpg?v=88f30d39ab",u:"https://letterboxd.com/film/king-2026/"},
+  {t:"Peaky Blinders: The Immortal Man",year:"2026",genre:"Crime",rating:"★★★",kind:"Film",status:"Watched",c:Au,img:"https://a.ltrbxd.com/resized/film-poster/7/8/7/8/4/9/787849-peaky-blinders-the-immortal-man-0-70-0-105-crop.jpg?v=4236d354ae",u:"https://letterboxd.com/film/peaky-blinders-the-immortal-man/"},
+  {t:"SOULM8TE",year:"2026",genre:"Horror",rating:"★★★",kind:"Film",status:"Watched",c:V,img:"https://a.ltrbxd.com/resized/film-poster/1/1/8/8/5/1/8/1188518-soulm8te-0-70-0-105-crop.jpg?v=46dab2e076",u:"https://letterboxd.com/film/soulm8te/"},
+  {t:"Bring Her Back",year:"2025",genre:"Horror",rating:"★★★",kind:"Film",status:"Watched",c:C,img:"https://a.ltrbxd.com/resized/film-poster/1/0/3/7/6/2/7/1037627-bring-her-back-0-70-0-105-crop.jpg?v=defe1dae77",u:"https://letterboxd.com/film/bring-her-back/"},
+  {t:"M3GAN 2.0",year:"2025",genre:"Horror",rating:"★★★",kind:"Film",status:"Watched",c:C,img:"https://a.ltrbxd.com/resized/film-poster/9/6/5/8/8/5/965885-m3gan-20-0-70-0-105-crop.jpg?v=4427bb61b1",u:"https://letterboxd.com/film/m3gan-20/"},
+  {t:"Godzilla x Kong: The New Empire",year:"2024",genre:"Sci-Fi",rating:"★★★",kind:"Film",status:"Watched",c:Au,img:"https://a.ltrbxd.com/resized/film-poster/7/3/9/5/2/2/739522-godzilla-x-kong-the-new-empire-0-70-0-105-crop.jpg?v=7c2eb6e620",u:"https://letterboxd.com/film/godzilla-x-kong-the-new-empire/"},
+  {t:"The Substance",year:"2024",genre:"Horror",rating:"★★★",kind:"Film",status:"Watched",c:V,img:"https://a.ltrbxd.com/resized/film-poster/8/3/8/1/4/0/838140-the-substance-0-70-0-105-crop.jpg?v=ab9e1072f8",u:"https://letterboxd.com/film/the-substance/"},
+  {t:"65",year:"2023",genre:"Sci-Fi",rating:"★★★",kind:"Film",status:"Watched",c:G,img:"https://a.ltrbxd.com/resized/film-poster/6/2/4/0/7/0/624070-65-0-70-0-105-crop.jpg?v=2cbb8f3d76",u:"https://letterboxd.com/film/65/"},
+  {t:"Anyone But You",year:"2023",genre:"Romance",rating:"★★★",kind:"Film",status:"Watched",c:V,img:"https://a.ltrbxd.com/resized/film-poster/9/6/6/9/9/0/966990-anyone-but-you-0-70-0-105-crop.jpg?v=62514c5b09",u:"https://letterboxd.com/film/anyone-but-you/"},
+  {t:"Godzilla Minus One",year:"2023",genre:"Sci-Fi",rating:"★★★",kind:"Film",status:"Watched",c:G,img:"https://a.ltrbxd.com/resized/film-poster/8/4/5/7/0/6/845706-godzilla-minus-one-0-70-0-105-crop.jpg?v=77a601d6de",u:"https://letterboxd.com/film/godzilla-minus-one/"},
+  {t:"The Last of Us",year:"2023–",genre:"Drama",rating:"★★★",kind:"Series",status:"Watched",c:G,img:"",u:""},
+  {t:"Uncharted",year:"2022",genre:"Adventure",rating:"★★★",kind:"Film",status:"Watched",c:Au,img:"",u:"https://letterboxd.com/film/uncharted/"},
+  {t:"Godzilla vs. Kong",year:"2021",genre:"Sci-Fi",rating:"★★★",kind:"Film",status:"Watched",c:V,img:"https://a.ltrbxd.com/resized/film-poster/3/3/3/8/2/5/333825-godzilla-vs-kong-0-70-0-105-crop.jpg?v=180c5e90c2",u:"https://letterboxd.com/film/godzilla-vs-kong/"},
+  {t:"Jungle Cruise",year:"2021",genre:"Adventure",rating:"★★★",kind:"Film",status:"Watched",c:G,img:"https://a.ltrbxd.com/resized/film-poster/3/8/3/2/3/9/383239-jungle-cruise-0-70-0-105-crop.jpg?v=67190bb796",u:"https://letterboxd.com/film/jungle-cruise/"},
+  {t:"Peninsula",year:"2020",genre:"Horror",rating:"★★★",kind:"Film",status:"Watched",c:C,img:"https://a.ltrbxd.com/resized/film-poster/5/0/9/5/0/3/509503-peninsula-0-70-0-105-crop.jpg?v=cfd8dce31e",u:"https://letterboxd.com/film/peninsula/"},
+  {t:"El Camino: A Breaking Bad Movie",year:"2019",genre:"Crime",rating:"★★★",kind:"Film",status:"Watched",c:G,img:"https://a.ltrbxd.com/resized/film-poster/4/8/8/5/7/5/488575-el-camino-a-breaking-bad-movie-0-70-0-105-crop.jpg?v=b0177a1a2d",u:"https://letterboxd.com/film/el-camino-a-breaking-bad-movie/"},
+  {t:"Frozen II",year:"2019",genre:"Fantasy",rating:"★★★",kind:"Film",status:"Watched",c:C,img:"https://a.ltrbxd.com/resized/film-poster/2/5/8/1/2/7/258127-frozen-ii-0-70-0-105-crop.jpg?v=2684fe54fc",u:"https://letterboxd.com/film/frozen-2/"},
+  {t:"Godzilla: King of the Monsters",year:"2019",genre:"Sci-Fi",rating:"★★★",kind:"Film",status:"Watched",c:C,img:"https://a.ltrbxd.com/resized/film-poster/3/0/9/1/0/7/309107-godzilla-king-of-the-monsters-0-70-0-105-crop.jpg?v=d6625b756a",u:"https://letterboxd.com/film/godzilla-king-of-the-monsters-2019/"},
+  {t:"Happy Death Day 2U",year:"2019",genre:"Horror",rating:"★★★",kind:"Film",status:"Watched",c:C,img:"https://a.ltrbxd.com/resized/film-poster/4/4/1/8/5/6/441856-happy-death-day-2u-0-70-0-105-crop.jpg?v=05ac8783bc",u:"https://letterboxd.com/film/happy-death-day-2u/"},
+  {t:"Hereditary",year:"2018",genre:"Horror",rating:"★★★",kind:"Film",status:"Watched",c:Au,img:"https://a.ltrbxd.com/resized/film-poster/4/2/4/3/4/8/424348-hereditary-0-70-0-105-crop.jpg?v=470e48b681",u:"https://letterboxd.com/film/hereditary/"},
+  {t:"Maze Runner: The Death Cure",year:"2018",genre:"Sci-Fi",rating:"★★★",kind:"Film",status:"Watched",c:C,img:"https://a.ltrbxd.com/resized/film-poster/2/6/6/1/3/2/266132-maze-runner-the-death-cure-0-70-0-105-crop.jpg?v=ea8eaf5ae5",u:"https://letterboxd.com/film/maze-runner-the-death-cure/"},
+  {t:"Tomb Raider",year:"2018",genre:"Action",rating:"★★★",kind:"Film",status:"Watched",c:Au,img:"https://a.ltrbxd.com/resized/film-poster/2/6/8/3/8/3/268383-tomb-raider-0-70-0-105-crop.jpg?v=5ae4c1974d",u:"https://letterboxd.com/film/tomb-raider-2018/"},
+  {t:"It",year:"2017",genre:"Horror",rating:"★★★",kind:"Film",status:"Watched",c:Au,img:"https://a.ltrbxd.com/resized/sm/upload/w3/47/76/am/6uDpMsdn8bbZScDptbika5JEtSH-0-70-0-105-crop.jpg?v=ee603d8e3b",u:"https://letterboxd.com/film/it-2017/"},
+  {t:"Captain America: Civil War",year:"2016",genre:"Action",rating:"★★★",kind:"Film",status:"Watched",c:C,img:"https://a.ltrbxd.com/resized/film-poster/1/9/4/4/0/2/194402-captain-america-civil-war-0-70-0-105-crop.jpg?v=06d3eb3f8a",u:"https://letterboxd.com/film/captain-america-civil-war/"},
+  {t:"La La Land",year:"2016",genre:"Romance",rating:"★★★",kind:"Film",status:"Watched",c:V,img:"https://a.ltrbxd.com/resized/film-poster/2/4/0/3/4/4/240344-la-la-land-0-70-0-105-crop.jpg?v=053670ff84",u:"https://letterboxd.com/film/la-la-land/"},
+  {t:"The Jungle Book",year:"2016",genre:"Adventure",rating:"★★★",kind:"Film",status:"Watched",c:G,img:"https://a.ltrbxd.com/resized/sm/upload/re/d0/vo/uh/iMmpHJ9MeOwOF41BmUqytbHCWtz-0-70-0-105-crop.jpg?v=497a52cf57",u:"https://letterboxd.com/film/the-jungle-book-2016/"},
+  {t:"Baskin",year:"2015",genre:"Horror",rating:"★★★",kind:"Film",status:"Watched",c:V,img:"",u:"https://letterboxd.com/film/baskin/"},
+  {t:"Maze Runner: The Scorch Trials",year:"2015",genre:"Sci-Fi",rating:"★★★",kind:"Film",status:"Watched",c:Au,img:"https://a.ltrbxd.com/resized/film-poster/2/2/1/2/3/2/221232-maze-runner-the-scorch-trials-0-70-0-105-crop.jpg?v=d0d409ed40",u:"https://letterboxd.com/film/maze-runner-the-scorch-trials/"},
+  {t:"Dabbe: Zehr-i Cin",year:"2014",genre:"Horror",rating:"★★★",kind:"Film",status:"Watched",c:G,img:"",u:"https://letterboxd.com/film/dabbe-zehr-i-cin/"},
+  {t:"Godzilla",year:"2014",genre:"Sci-Fi",rating:"★★★",kind:"Film",status:"Watched",c:C,img:"",u:"https://letterboxd.com/film/godzilla-2014/"},
+  {t:"It Follows",year:"2014",genre:"Horror",rating:"★★★",kind:"Film",status:"Watched",c:V,img:"",u:"https://letterboxd.com/film/it-follows/"},
+  {t:"Main Tera Hero",year:"2014",genre:"Comedy",rating:"★★★",kind:"Film",status:"Watched",c:C,img:"",u:"https://letterboxd.com/film/main-tera-hero/"},
+  {t:"Maleficent",year:"2014",genre:"Fantasy",rating:"★★★",kind:"Film",status:"Watched",c:V,img:"",u:"https://letterboxd.com/film/maleficent/"},
+  {t:"Chennai Express",year:"2013",genre:"Comedy",rating:"★★★",kind:"Film",status:"Watched",c:Au,img:"",u:"https://letterboxd.com/film/chennai-express/"},
+  {t:"Phata Poster Nikhla Hero",year:"2013",genre:"Comedy",rating:"★★★",kind:"Film",status:"Watched",c:Au,img:"",u:"https://letterboxd.com/film/phata-poster-nikhla-hero/"},
+  {t:"Yeh Jawaani Hai Deewani",year:"2013",genre:"Romance",rating:"★★★",kind:"Film",status:"Watched",c:C,img:"",u:"https://letterboxd.com/film/yeh-jawaani-hai-deewani/"},
+  {t:"Zindagi Na Milegi Dobara",year:"2011",genre:"Drama",rating:"★★★",kind:"Film",status:"Watched",c:Au,img:"",u:"https://letterboxd.com/film/zindagi-na-milegi-dobara/"},
+  {t:"Insidious",year:"2010",genre:"Horror",rating:"★★★",kind:"Film",status:"Watched",c:V,img:"",u:"https://letterboxd.com/film/insidious/"},
+  {t:"Shutter Island",year:"2010",genre:"Thriller",rating:"★★★",kind:"Film",status:"Watched",c:V,img:"",u:"https://letterboxd.com/film/shutter-island/"},
+  {t:"Om Shanti Om",year:"2007",genre:"Drama",rating:"★★★",kind:"Film",status:"Watched",c:V,img:"",u:"https://letterboxd.com/film/om-shanti-om/"},
+  {t:"The Mummy",year:"1999",genre:"Adventure",rating:"★★★",kind:"Film",status:"Watched",c:Au,img:"",u:"https://letterboxd.com/film/the-mummy-1999/"},
+  {t:"Jumanji",year:"1995",genre:"Adventure",rating:"★★★",kind:"Film",status:"Watched",c:Au,img:"",u:"https://letterboxd.com/film/jumanji/"},
+  {t:"Army of Darkness",year:"1992",genre:"Horror",rating:"★★★",kind:"Film",status:"Watched",c:Au,img:"",u:"https://letterboxd.com/film/army-of-darkness/"},
+  {t:"Evil Dead II",year:"1987",genre:"Horror",rating:"★★★",kind:"Film",status:"Watched",c:V,img:"",u:"https://letterboxd.com/film/evil-dead-ii/"},
+  {t:"The Evil Dead",year:"1981",genre:"Horror",rating:"★★★",kind:"Film",status:"Watched",c:Au,img:"",u:"https://letterboxd.com/film/the-evil-dead/"},
+  {t:"The Exorcist",year:"1973",genre:"Horror",rating:"★★★",kind:"Film",status:"Watched",c:G,img:"",u:"https://letterboxd.com/film/the-exorcist/"},
+  {t:"Verity",year:"2026",genre:"Thriller",rating:"★★½",kind:"Film",status:"Watched",c:V,img:"https://a.ltrbxd.com/resized/film-poster/6/6/9/6/1/6/669616-verity-0-70-0-105-crop.jpg?v=00ea8f96ce",u:"https://letterboxd.com/film/verity/"},
+  {t:"Farzi",year:"2023",genre:"Thriller",rating:"",kind:"Series",status:"Watched",c:C,img:"",u:""},
+  {t:"Money Heist",year:"2017–2021",genre:"Crime",rating:"",kind:"Series",status:"Watched",c:Au,img:"",u:""},
+  {t:"Peaky Blinders",year:"2013–2022",genre:"Crime",rating:"",kind:"Series",status:"Watched",c:Au,img:"",u:""},
+  {t:"The Walking Dead",year:"2010–2022",genre:"Horror",rating:"",kind:"Series",status:"Watched",c:Au,img:"",u:""},
+  {t:"The Vampire Diaries",year:"2009–2017",genre:"Drama",rating:"",kind:"Series",status:"Watched",c:V,img:"",u:""},
+  {t:"Breaking Bad",year:"2008–2013",genre:"Crime",rating:"",kind:"Series",status:"Watched",c:G,img:"",u:""}
+ ]
+};
 const RESUME=[["Summary","Python developer (@sudo-sanchit) into motion & design, 3D, AI workflows, and learning new software. If there's a tool I haven't tried yet, I'm probably already figuring it out."],["Comfortable with","Python"],["Currently learning","C++, Java, JavaScript, HTML"],["Creative tools","Blender, After Effects, Photoshop, Premiere Pro, CapCut, Canva, Cinema 4D"],["AI tools","Gemini, Claude, ChatGPT, Perplexity, Google Flow"],["Dev tools","VS Code, Android Studio, Replit, Git, GitHub"],["Office","Word, Excel, PowerPoint"],["Off duty","Cricket, Football"],["GitHub","github.com/sudo-sanchit (joined 2026-09-20)"]];
 
 /* Put your image files in ./sketches/ and fill in img (e.g. "./sketches/01.jpg") */
@@ -232,8 +460,8 @@ const SKETCHES=[
 ];
 
 /* ===== CACHED LAYOUT MEASUREMENTS ===== */
-const IDS=["hero","about","works","art","achieve","skills","archive","audio","resume"];
-const SNAP_IDS=["hero","about","works","art","achieve","skills","archive","audio","resume","contact"];
+const IDS=["hero","about","works","mini","art","achieve","skills","archive","audio","resume"];
+const SNAP_IDS=["hero","about","works","mini","art","achieve","skills","archive","audio","resume","contact"];
 const CACHE={y:IDS.map(()=>0),snap:[],max:1,h:innerHeight,scrollY:0,scrolling:false,glide:null};
 const TRK={i:0,f:0};
 function syncLayout(){
@@ -257,9 +485,9 @@ function syncLayout(){
  CACHE.snap=uniq;
 }
 function track(y=CACHE.scrollY){
- const h=CACHE.h||innerHeight,t=CACHE.y;
- let i=0;while(i<8&&y>=t[i+1])i++;
- const f=i<8?Math.min(1,Math.max(0,(y-t[i+1]+h)/h)):0;
+ const h=CACHE.h||innerHeight,t=CACHE.y,last=IDS.length-1;
+ let i=0;while(i<last&&y>=t[i+1])i++;
+ const f=i<last?Math.min(1,Math.max(0,(y-t[i+1]+h)/h)):0;
  TRK.i=i;TRK.f=f*f*(3-2*f);
  return TRK;
 }
@@ -403,6 +631,7 @@ function createSmoothMagnet(){
     currentY=targetY=glide.to;
     lastWrittenY=currentY;lastWriteTime=now;
     window.scrollTo(0,currentY);
+    revealSection(IDS[glide.toSec]);
     glide.active=false;
     CACHE.glide=null;
     showAllSections();
@@ -438,12 +667,25 @@ function createSmoothMagnet(){
  const onWheel=e=>{
   if(paused||reduced())return;
   if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
-  const ta=e.target&&e.target.closest&&e.target.closest("textarea");
-  if(ta&&ta.scrollHeight>ta.clientHeight)return;
-
-  e.preventDefault();
   const dy=e.deltaMode===1?e.deltaY*34:e.deltaMode===2?e.deltaY*CACHE.h:e.deltaY;
   if(!dy)return;
+  /* Let the browser scroll natively inside any nested scrollable box (Movies list, modals, textareas, etc.) */
+  let el=e.target&&e.target.nodeType===1?e.target:null;
+  while(el&&el!==document.body&&el!==document.documentElement){
+   const oy=getComputedStyle(el).overflowY;
+   if((oy==="auto"||oy==="scroll")&&el.scrollHeight>el.clientHeight+1)return;
+   el=el.parentElement;
+  }
+  const card=e.target&&e.target.closest&&e.target.closest("[data-scroll-card]");
+  if(card){
+   const inner=card.querySelector("[data-scroll-inner]");
+   if(inner&&inner.scrollHeight>inner.clientHeight+1){
+    e.preventDefault();
+    inner.scrollTop+=dy;
+    return;
+   }
+  }
+  e.preventDefault();
   const now=performance.now(),dir=Math.sign(dy);
 
   if(snapping&&now<lockUntil&&dir===snapDir&&Math.abs(dy)<18)return;
@@ -458,8 +700,9 @@ function createSmoothMagnet(){
 
  const onScroll=()=>{
   const now=performance.now(),y=scrollY;
-  if(glide.active&&now-lastWriteTime<140)return;
-  if(now-lastWriteTime<100&&Math.abs(y-lastWrittenY)<6)return;
+  /* Never let our own programmatic glide scrollTo cancel an active glide (e.g. during a first-frame shader hitch) */
+  if(glide.active&&!touching&&!draggingBar)return;
+  if(now-lastWriteTime<140&&Math.abs(y-lastWrittenY)<12)return;
   if(y!==currentY)lastDir=Math.sign(y-currentY);
   cancelGlide();
   snapping=false;
@@ -468,8 +711,11 @@ function createSmoothMagnet(){
   if(!touching&&!draggingBar)scheduleSnap(90);
  };
 
- const onTouchStart=()=>{touching=true;cancelGlide();snapping=false;clearSnapTimer()};
- const onTouchEnd=()=>{touching=false;currentY=targetY=scrollY;scheduleSnap(60)};
+ const onTouchStart=e=>{
+  if(e.target&&e.target.closest&&e.target.closest("button,a,input,textarea,iframe"))return;
+  touching=true;cancelGlide();snapping=false;clearSnapTimer();
+ };
+ const onTouchEnd=()=>{if(!touching)return;touching=false;currentY=targetY=scrollY;scheduleSnap(60)};
  const onMouseDown=e=>{if(e.clientX>=document.documentElement.clientWidth){draggingBar=true;cancelGlide();snapping=false;clearSnapTimer()}};
  const onMouseUp=()=>{if(draggingBar){draggingBar=false;currentY=targetY=scrollY;lastDir=0;scheduleSnap(60)}};
  const onKeyDown=e=>{
@@ -488,8 +734,11 @@ function createSmoothMagnet(){
   },
   snapToId:id=>{
    clearSnapTimer();
+   touching=false;
+   draggingBar=false;
    snapping=false;
    showAllSections();
+   syncLayout();
    const dest=getAnchorY(id);
    const dist=Math.abs(dest-currentY);
    const {i,f}=track(currentY);
@@ -501,10 +750,12 @@ function createSmoothMagnet(){
     lastWrittenY=dest;lastWriteTime=performance.now();
     window.scrollTo(0,dest);
     CACHE.scrollY=dest;
+    revealSection(IDS[toSec]);
     uiSync&&uiSync(dest);
     return;
    }
-   const skip=Math.abs(toSec-fromSec)>1&&dist>CACHE.h*1.2;
+   const isThin=innerWidth<768;
+   const skip=!isThin&&Math.abs(toSec-fromSec)>1&&dist>CACHE.h*1.2;
    glide.active=true;
    glide.from=currentY;
    glide.to=dest;
@@ -514,9 +765,11 @@ function createSmoothMagnet(){
    glide.dir=Math.sign(dest-currentY)||1;
    glide.travel=Math.min(CACHE.h*.72,dist*.45);
    glide.start=performance.now();
-   glide.dur=skip?1750:Math.min(1650,Math.max(950,650+(dist/Math.max(1,CACHE.h))*900));
+   glide.dur=isThin?Math.min(950,Math.max(520,420+(dist/Math.max(1,CACHE.h))*180)):(skip?1400:Math.min(1450,Math.max(850,600+(dist/Math.max(1,CACHE.h))*750)));
    glide.phase=0;
+   lastWrittenY=currentY;lastWriteTime=glide.start;
    CACHE.glide={fromSec,toSec,ease:0,barY:currentY,camInit:false};
+   revealSection(IDS[toSec]);
   },
   setPaused:p=>{paused=p;if(p){cancelGlide();snapping=false;clearSnapTimer()}},
   attach:()=>{
@@ -556,12 +809,13 @@ const KEYS=[
  [[0, 0.54, 1.13],     [0, 0.13, 0],     G,  0, 1],    // 0: Hero — full desk view (elevated 3/4 view)
  [[-0.45, 0.45, 1.3],  [0, 0.08, 0],     V,  1, 1],    // 1: About — auto-aims at glasses.glb
  [[0.15, 0.35, 0.85],  [0, 0.12, 0],     C,  1, 1],    // 2: Works — auto-aims at laptop.glb
- [[0.48, 0.45, 0.95],  [0.2, 0.1, 0],    V, -1, 1],    // 3: Art — auto-aims at sketchbook.glb
- [[-0.45, 0.42, 0.95], [-0.22, 0.1, 0],  Au,-1, 1],    // 4: Achieve — auto-aims when medal.glb is added
- [[0, 0.72, 2.25],     [0, 0, 0],        G,  0, .18],  // 5: Skills — pulled back
- [[0, 0.76, 2.35],     [0, 0, 0],        Au, 0, .16],  // 6: Archive — pulled back
- [[0.4, 0.42, 0.9],    [0.22, 0.12, 0],  G,  1, 1],    // 7: Audio — auto-aims at headphones.glb (top-down)
- [[0, 0.7, 2.45],      [0, 0, 0],        C,  0, .16]   // 8: Resume/Queue — pulled back
+ [[-0.35, 0.42, 0.9],  [0, 0.1, 0],      Au,-1, 1],    // 3: Mini — auto-aims at rubix.glb
+ [[0.48, 0.45, 0.95],  [0.2, 0.1, 0],    V, -1, 1],    // 4: Art — auto-aims at sketchbook.glb
+ [[-0.45, 0.42, 0.95], [-0.22, 0.1, 0],  Au,-1, 1],    // 5: Achieve — auto-aims when medal.glb is added
+ [[0, 0.72, 2.25],     [0, 0, 0],        G,  0, .18],  // 6: Skills — pulled back
+ [[0, 0.76, 2.35],     [0, 0, 0],        Au, 0, .16],  // 7: Archive — pulled back
+ [[0.4, 0.42, 0.9],    [0.22, 0.12, 0],  G,  1, 1],    // 8: Audio — auto-aims at headphones.glb (top-down)
+ [[0, 0.7, 2.45],      [0, 0, 0],        C,  0, .16]   // 9: Resume/Queue — pulled back
 ];
 
 /* High-contrast studio environment (dark neutral room + directional softboxes so metal & wood show real depth) */
@@ -607,11 +861,10 @@ function prepLoadedModel(root){
 }
 
 function Lobby({open,hover,setHover,dark,onLoadProgress,onReady}){
- const host=useRef(),label=useRef(),parsers=useRef({}),st=useRef(hover),darkRef=useRef(dark);
+ const host=useRef(),label=useRef(),pinRefs=useRef({}),st=useRef(hover),darkRef=useRef(dark);
  const progCb=useRef(onLoadProgress),readyCb=useRef(onReady);
  st.current=hover;darkRef.current=dark;progCb.current=onLoadProgress;readyCb.current=onReady;
  const[fail,setFail]=useState(false);
- const[missing,setMissing]=useState({});
  const lightCtrl=useRef(null);
 
  /* Smoothly retune 3D studio lighting when toggling Dark / Light mode */
@@ -620,16 +873,17 @@ function Lobby({open,hover,setHover,dark,onLoadProgress,onReady}){
  },[dark]);
 
  useEffect(()=>{
+  const isMobile=matchMedia("(max-width:767px),(pointer:coarse)").matches;
   let r;try{r=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"})}catch(e){setFail(true);magnet.setExternalLoop(false);readyCb.current&&readyCb.current();return}
   magnet.setExternalLoop(true);
   r.outputEncoding=THREE.sRGBEncoding;
   r.toneMapping=THREE.ACESFilmicToneMapping;
   r.toneMappingExposure=darkRef.current?1.08:0.92;
   r.shadowMap.enabled=true;
-  r.shadowMap.type=THREE.PCFSoftShadowMap;
+  r.shadowMap.type=isMobile?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
 
   const el=host.current,scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.05,200);
-  r.setPixelRatio(Math.min(devicePixelRatio,1.25));el.appendChild(r.domElement);
+  r.setPixelRatio(isMobile?1:Math.min(devicePixelRatio,1.25));el.appendChild(r.domElement);
 
   const envRT=buildStudioEnv(r);
   scene.environment=envRT.texture;
@@ -640,7 +894,7 @@ function Lobby({open,hover,setHover,dark,onLoadProgress,onReady}){
   const keyLight=new THREE.DirectionalLight(0xfff2dc,1.35);
   keyLight.position.set(4,7,5);
   keyLight.castShadow=true;
-  keyLight.shadow.mapSize.set(2048,2048);
+  keyLight.shadow.mapSize.set(isMobile?1024:2048,isMobile?1024:2048);
   keyLight.shadow.bias=-0.0005;
   scene.add(keyLight,keyLight.target);
 
@@ -671,8 +925,9 @@ function Lobby({open,hover,setHover,dark,onLoadProgress,onReady}){
   });
   /* Dark circular floor pad with feathered edges (neutral mask tinted dynamically by hover/section color) */
   const makeFloorPadTex=isDark=>{
-   const c=document.createElement("canvas");c.width=c.height=512;
-   const ctx=c.getContext("2d"),g=ctx.createRadialGradient(256,256,16,256,256,256);
+   const sz=isMobile?256:512,hf=sz*.5;
+   const c=document.createElement("canvas");c.width=c.height=sz;
+   const ctx=c.getContext("2d"),g=ctx.createRadialGradient(hf,hf,sz*.03,hf,hf,hf);
    if(isDark){
     g.addColorStop(0,"rgba(255,255,255,.92)");
     g.addColorStop(.38,"rgba(170,170,170,.88)");
@@ -685,7 +940,7 @@ function Lobby({open,hover,setHover,dark,onLoadProgress,onReady}){
     g.addColorStop(.76,"rgba(255,255,255,.08)");
     g.addColorStop(1,"rgba(255,255,255,0)");
    }
-   ctx.fillStyle=g;ctx.fillRect(0,0,512,512);
+   ctx.fillStyle=g;ctx.fillRect(0,0,sz,sz);
    const tex=new THREE.CanvasTexture(c);tex.needsUpdate=true;
    return tex;
   };
@@ -708,7 +963,7 @@ function Lobby({open,hover,setHover,dark,onLoadProgress,onReady}){
 
   /* Floating sunlit brass dust motes */
   const dustWrap=new THREE.Group();scene.add(dustWrap);
-  const N=140,pos=new Float32Array(N*3);
+  const N=isMobile?60:140,pos=new Float32Array(N*3);
   for(let i=0;i<N*3;i+=3){pos[i]=(Math.random()-.5)*4;pos[i+1]=Math.random()*2.5;pos[i+2]=(Math.random()-.5)*2.5}
   const pg=new THREE.BufferGeometry();pg.setAttribute("position",new THREE.BufferAttribute(pos,3));
   const pm=new THREE.PointsMaterial({color:0x9a7328,size:.012,transparent:true,opacity:.225,depthWrite:false});
@@ -869,7 +1124,6 @@ function Lobby({open,hover,setHover,dark,onLoadProgress,onReady}){
     fitLightsToDesk();
     applyStageShift();
    }
-   setMissing(m=>{const n={...m};delete n.table;return n});
   };
 
   const mountProp=(cfg,gltf)=>{
@@ -879,7 +1133,7 @@ function Lobby({open,hover,setHover,dark,onLoadProgress,onReady}){
     const grp=new THREE.Group();
     grp.userData.id=cfg.id;
     stage.add(grp);
-    entry={cfg,group:grp,model:null,hits:[],lift:0,liftAmt:.03,span:.5,localCenter:new THREE.Vector3()};
+    entry={cfg,group:grp,model:null,hits:[],lift:0,liftAmt:.03,span:.5,localCenter:new THREE.Vector3(),localTop:new THREE.Vector3()};
     propMap[cfg.id]=entry;
    }
    while(entry.group.children.length)entry.group.remove(entry.group.children[0]);
@@ -896,6 +1150,7 @@ function Lobby({open,hover,setHover,dark,onLoadProgress,onReady}){
    entry.group.add(root);
    entry.model=root;
    entry.localCenter.copy(center);
+   entry.localTop.set(center.x,center.y+size.y*.55,center.z);
    entry.span=span;
    entry.liftAmt=span*.045;
 
@@ -939,7 +1194,6 @@ function Lobby({open,hover,setHover,dark,onLoadProgress,onReady}){
    Object.values(propMap).forEach(p=>p.hits&&pickTargets.push(...p.hits));
    rebuildEmissives();
    updatePropCameras();
-   setMissing(m=>{const n={...m};delete n[cfg.key];return n});
   };
 
   const loader=THREE.GLTFLoader?new THREE.GLTFLoader():null;
@@ -993,37 +1247,23 @@ function Lobby({open,hover,setHover,dark,onLoadProgress,onReady}){
     reportProgress();
    };
 
-   parsers.current.table=buf=>loader.parse(buf,"",mountDesk,err=>console.error("Table GLB error:",err));
-   PROPS_CFG.forEach(cfg=>{
-    parsers.current[cfg.key]=buf=>loader.parse(buf,"",g=>mountProp(cfg,g),err=>console.error(cfg.key+" GLB error:",err));
-   });
-
    /* Load table and all props in parallel behind the loading splash */
    reportProgress("Loading desk & props…");
    loader.load(
     TABLE_URL,
     g=>{mountDesk(g);onAssetDone("table")},
     xhr=>onAssetProgress("table",xhr),
-    ()=>{
-     if(!disposed)setMissing(m=>({...m,table:"model.glb (Table)"}));
-     onAssetDone("table");
-    }
+    err=>{console.warn("Failed to load",TABLE_URL,err);onAssetDone("table")}
    );
    PROPS_CFG.forEach(cfg=>{
     loader.load(
      cfg.url,
      g=>{mountProp(cfg,g);onAssetDone(cfg.key)},
      xhr=>onAssetProgress(cfg.key,xhr),
-     ()=>{
-      if(!disposed)setMissing(m=>({...m,[cfg.key]:`${cfg.url.replace("./","")} (${cfg.label.split(":")[0]})`}));
-      onAssetDone(cfg.key);
-     }
+     err=>{console.warn("Failed to load",cfg.url,err);onAssetDone(cfg.key)}
     );
    });
   }else{
-   const allMissing={table:"model.glb (Table)"};
-   PROPS_CFG.forEach(cfg=>{allMissing[cfg.key]=`${cfg.url.replace("./","")} (${cfg.label.split(":")[0]})`});
-   setMissing(allMissing);
    readyCb.current&&readyCb.current();
   }
 
@@ -1043,6 +1283,7 @@ function Lobby({open,hover,setHover,dark,onLoadProgress,onReady}){
    return hits.length?hits[0].object.userData.id:null;
   };
   const move=e=>{
+   if(e.pointerType==="touch")return;
    mouse.set((e.clientX/W)*2-1,-(e.clientY/H)*2+1);
    if(CACHE.scrolling||(drag&&drag.lock==="x"))return;
    const now=performance.now();if(now-lastPick<32)return;lastPick=now;
@@ -1118,6 +1359,7 @@ function Lobby({open,hover,setHover,dark,onLoadProgress,onReady}){
 
   const loop=now=>{
    id=requestAnimationFrame(loop);
+   if(document.hidden){prevNow=now;return}
    const dt=Math.min(.05,Math.max(.001,(now-prevNow)/1000));prevNow=now;t+=dt;
 
    magnet.tick(dt,now);
@@ -1138,7 +1380,7 @@ function Lobby({open,hover,setHover,dark,onLoadProgress,onReady}){
     }
     const e=g.ease,T=KEYS[g.toSec];
     getCamPose(g.toSec,vGoalB,vToB);
-    if(thin)vGoalB.sub(vToB).multiplyScalar(g.toSec===0?Math.max(1,.9/cam.aspect):1.45).add(vToB);
+    if(thin)vGoalB.sub(vToB).multiplyScalar(g.toSec===0?Math.max(1,.9/cam.aspect):2.15).add(vToB);
     vGoalB.x+=mouse.x*desk.span*.06;vGoalB.y+=mouse.y*desk.span*.03;
 
     cam.position.lerpVectors(gPos,vGoalB,e);
@@ -1153,7 +1395,7 @@ function Lobby({open,hover,setHover,dark,onLoadProgress,onReady}){
     glow.color.copy(gCol).lerp(tint.set(T[2]),e);
     op=gOp+(T[4]-gOp)*e;
    }else{
-    const {i,f}=track(CACHE.scrollY),nextI=Math.min(i+1,8),A=KEYS[i],B=KEYS[nextI],mix=(x,y)=>x+(y-x)*f;
+    const {i,f}=track(CACHE.scrollY),nextI=Math.min(i+1,KEYS.length-1),A=KEYS[i],B=KEYS[nextI],mix=(x,y)=>x+(y-x)*f;
     const side=mix(A[3],B[3]),close=mix(A[3]!==0?1:0,B[3]!==0?1:0);
     const activeSec=f>.5?i+1:i;
     if(activeSec!==lastSec){lastSec=activeSec;resetYaw()}
@@ -1167,7 +1409,7 @@ function Lobby({open,hover,setHover,dark,onLoadProgress,onReady}){
     getCamPose(nextI,vGoalB,vToB);
     vGoalB.lerp(vGoalA,1-f);
     vToB.lerp(vToA,1-f);
-    if(thin)vGoalB.sub(vToB).multiplyScalar(i==0?Math.max(1,.9/cam.aspect):1.45).add(vToB);
+    if(thin)vGoalB.sub(vToB).multiplyScalar(mix(i===0?Math.max(1,.9/cam.aspect):2.15,2.15,f)).add(vToB);
 
     /* Orbit 360° around the current target point */
     const cY=Math.cos(yaw),sY=Math.sin(yaw);
@@ -1241,26 +1483,87 @@ function Lobby({open,hover,setHover,dark,onLoadProgress,onReady}){
    }else if(label.current.style.display!=="none"){
     label.current.style.display="none";
    }
+
+   /* Always-on clickable object labels in mobile / phone-browser mode while in the lobby */
+   const showMobPins=(isMobile||thin)&&!g&&CACHE.scrollY<(CACHE.h||innerHeight)*.12;
+   PROPS_CFG.forEach(cfg=>{
+    const elPin=pinRefs.current[cfg.id];
+    if(!elPin)return;
+    const entry=propMap[cfg.id];
+    if(!showMobPins||!entry||!entry.model){
+     if(elPin.style.display!=="none")elPin.style.display="none";
+     return;
+    }
+    v.copy(entry.localTop);
+    entry.group.localToWorld(v);
+    v.project(cam);
+    if(v.z>1||v.z<-1||v.x<-1.15||v.x>1.15||v.y<-1.15||v.y>1.15){
+     if(elPin.style.display!=="none")elPin.style.display="none";
+     return;
+    }
+    const px=Math.max(30,Math.min(W-30,((v.x+1)*W/2)|0));
+    const py=Math.max(38,Math.min(H-82,((1-v.y)*H/2-12)|0));
+    if(elPin.style.display!=="inline-flex")elPin.style.display="inline-flex";
+    elPin.style.transform=`translate3d(${px}px,${py}px,0) translateX(-50%)`;
+   });
+
    r.render(scene,cam);
   };
   id=requestAnimationFrame(loop);
-  return()=>{disposed=true;lightCtrl.current=null;parsers.current={};magnet.setExternalLoop(false);cancelAnimationFrame(id);removeEventListener("resize",size);removeEventListener("pointermove",onDragMove);removeEventListener("pointerup",onDragUp);removeEventListener("pointercancel",onDragUp);r.domElement.removeEventListener("pointerdown",onDragDown);r.domElement.removeEventListener("wheel",onWheelOrbit);r.domElement.removeEventListener("dblclick",resetYaw);floorPadTexDark.dispose();floorPadTexLight.dispose();floorPadGeo.dispose();floorPadMat.dispose();envRT.dispose();r.dispose();el.innerHTML=""};
+  return()=>{disposed=true;lightCtrl.current=null;magnet.setExternalLoop(false);cancelAnimationFrame(id);removeEventListener("resize",size);removeEventListener("pointermove",onDragMove);removeEventListener("pointerup",onDragUp);removeEventListener("pointercancel",onDragUp);r.domElement.removeEventListener("pointerdown",onDragDown);r.domElement.removeEventListener("wheel",onWheelOrbit);r.domElement.removeEventListener("dblclick",resetYaw);floorPadTexDark.dispose();floorPadTexLight.dispose();floorPadGeo.dispose();floorPadMat.dispose();envRT.dispose();r.dispose();el.innerHTML=""};
  },[]);
-
- const pickLocal=(key,e)=>{
-  const f=e.target.files&&e.target.files[0];
-  if(f&&parsers.current[key])f.arrayBuffer().then(b=>parsers.current[key](b));
- };
- const missingEntries=Object.entries(missing);
 
  return <div className="fixed inset-0">
   <div ref={host} className="absolute inset-0"/>
+  <div className="fixed inset-0 pointer-events-none z-[9]">
+   {PROPS_CFG.map(cfg=><button key={cfg.id} ref={n=>{pinRefs.current[cfg.id]=n}} type="button" onClick={()=>open(cfg.id)} className="mob-pin" style={{borderColor:PAGES[cfg.id][1]+"bb"}}><i style={{background:PAGES[cfg.id][1],boxShadow:`0 0 8px ${PAGES[cfg.id][1]}`}}/><span>{cfg.label}</span></button>)}
+  </div>
   <div ref={label} className="glass mi fixed top-0 left-0 px-4 py-2 pointer-events-none whitespace-nowrap hidden text-[var(--ink)]" style={{willChange:"transform"}}/>
-  {missingEntries.length>0&&<div className="fixed bottom-4 left-4 z-30 flex flex-wrap gap-2 pointer-events-auto">
-   {missingEntries.map(([key,name])=><label key={key} className="glass btn cursor-pointer"><span>Load {name}</span><input type="file" accept=".glb,.gltf" onChange={e=>pickLocal(key,e)} className="hidden"/></label>)}
-  </div>}
   {fail&&<p className="absolute top-1/2 w-full text-center">3D is unavailable here. Use the buttons below to explore.</p>}
  </div>;
+}
+
+const SCRAMBLE_GLYPHS="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+/<>";
+function Scramble({text="",trigger,dur=620,delay=0,className=""}){
+ const ref=useRef(null);
+ useEffect(()=>{
+  const el=ref.current;
+  if(!el)return;
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches||trigger===false){
+   el.textContent=text;
+   return;
+  }
+  let raf=0,t0=0,lastTick=0,timer=0;
+  const run=()=>{
+   t0=performance.now();
+   const len=text.length;
+   const frame=now=>{
+    const p=Math.min(1,Math.max(0,(now-t0)/dur));
+    if(p>=1){el.textContent=text;return}
+    if(now-lastTick>=30){
+     lastTick=now;
+     const settled=Math.floor(p*len);
+     let out="";
+     for(let i=0;i<len;i++){
+      const ch=text[i];
+      if(i<settled||!/[A-Za-z0-9]/.test(ch))out+=ch;
+      else out+=SCRAMBLE_GLYPHS[(Math.random()*SCRAMBLE_GLYPHS.length)|0];
+     }
+     el.textContent=out;
+    }
+    raf=requestAnimationFrame(frame);
+   };
+   raf=requestAnimationFrame(frame);
+  };
+  if(delay>0){
+   el.textContent=text.replace(/[A-Za-z0-9]/g,()=>SCRAMBLE_GLYPHS[(Math.random()*SCRAMBLE_GLYPHS.length)|0]);
+   timer=setTimeout(run,delay);
+  }else{
+   run();
+  }
+  return()=>{if(timer)clearTimeout(timer);if(raf)cancelAnimationFrame(raf)};
+ },[text,trigger,dur,delay]);
+ return <span ref={ref} className={className}>{text}</span>;
 }
 
 /* ===== PAGES ===== */
@@ -1269,15 +1572,46 @@ const Bar=({v,c})=><div className="h-1.5 bg-[var(--ink-line)] my-2"><div classNa
 const art=(c,i)=>({background:`conic-gradient(from ${i*70}deg at ${30+i*9}% 40%,var(--art-1),${c}44,var(--art-2),#7c3aed2a,var(--art-3))`});
 
 function About(){return <div className="grid gap-6">
- <div><p className="d text-5xl font-black">Hobbies &amp; Interests</p><p className="my-4 text-[var(--ink-soft)] leading-7">Python developer (@sudo-sanchit) currently learning C++, Java, JavaScript, and HTML. I enjoy motion &amp; design, AI tools, and figuring out new software — if there&rsquo;s a tool I haven&rsquo;t tried yet, I&rsquo;m probably already learning it.</p>
-  <div className="flex flex-wrap gap-2">{["Coding","3D / Blender","Motion & Design","Sketching","AI Tools","Cricket","Football"].map(h=><span key={h} className="glass px-4 py-2 text-xs font-medium">{h}</span>)}</div></div>
+ <div><p className="d text-5xl font-black">Hobbies &amp; Interests</p><p className="my-4 text-[var(--ink-soft)] leading-7">Just a curious guy who loves making things &mdash; whether it&rsquo;s sketching on paper, messing around in Blender, editing visuals, or tinkering with code and new tech just to see what happens. I watch way too many movies, listen to Lana Del Rey and Bollywood party songs with zero shame, follow cricket and football, and will stop whatever I&rsquo;m doing to look at a cat.</p>
+  <div className="flex flex-wrap gap-2">{["Sketching","Cats","Music","Movies & Series","Tech & Coding","3D / Blender","Motion & Design","Cricket","Football"].map(h=><span key={h} className="glass px-4 py-2 text-xs font-medium">{h}</span>)}</div></div>
  <div className="glass p-6">{[["Curiosity",95,C],["Creativity",85,V],["Focus",70,G],["Sleep",25,Au]].map(([n,v,c])=><div key={n} className="mb-4"><div className="flex justify-between mi"><span>{n}</span><span className="m">{v}</span></div><Bar v={v} c={c}/></div>)}</div></div>}
 
-function Works({glow}){const[i,set]=useState(0),w=WORKS[i];const go=n=>{set(n);glow(WORKS[n].c)};return <div>
- <div className="glass p-4 grid gap-4"><div className="h-52 relative overflow-hidden border border-[var(--gold-soft)]" style={art(w.c,i)}><span className="d absolute bottom-2 left-4 text-6xl ghost">Preview</span></div>
-  <div><p className="m text-xs opacity-60">0{i+1} / 0{WORKS.length}</p><h3 className="d text-4xl my-2">{w.n}</h3><p className="text-[var(--ink-soft)]">{w.d}</p><div className="flex gap-2 my-4">{w.t.map(t=><span key={t} className="mi border px-3 py-1 font-semibold" style={{borderColor:w.c,color:w.c}}>{t}</span>)}</div>
-  {w.u?<a className="btn" href={w.u} target="_blank" rel="noreferrer"><span>Open project</span></a>:<p className="mi opacity-55">Add a link in WORKS</p>}</div></div>
- <div className="flex gap-4 overflow-x-auto py-6">{WORKS.map((x,n)=><button key={n} onClick={()=>go(n)} className="card shrink-0 w-44 h-56 border flex items-end p-3 text-left d text-xl text-[var(--ink)]" style={{...art(x.c,n),borderColor:n==i?x.c:"var(--ink-line)"}}>{x.n}</button>)}</div></div>}
+function Works({idx,setIdx,glow,openPage}){
+ const w=WORKS[idx];
+ const go=n=>{setIdx(n);glow(WORKS[n].c)};
+ return <div>
+  <div className="glass p-4 grid gap-4">
+   <button type="button" onClick={openPage} className="card group h-52 w-full relative overflow-hidden border border-[var(--gold-soft)] text-left cursor-pointer" style={w.img?{background:"var(--well)"}:art(w.c,idx)} aria-label={`Open ${w.n} page`}>
+    {w.img&&<img src={w.img} alt={w.n} className="absolute inset-0 w-full h-full object-cover"/>}
+    <span className="d absolute bottom-2 left-4 text-6xl ghost">{String(idx+1).padStart(2,"0")}</span>
+    <span className="mi absolute top-3 right-3 px-2.5 py-1 border bg-[rgba(var(--scrim-rgb),.78)] font-semibold transition-transform group-hover:scale-105" style={{borderColor:w.c,color:w.c}}>Open page ↗</span>
+   </button>
+   <div>
+    <p className="m text-xs opacity-60">{String(idx+1).padStart(2,"0")} / {String(WORKS.length).padStart(2,"0")}</p>
+    <h3 className="d text-4xl my-2"><Scramble text={w.n} trigger={idx} dur={520}/></h3>
+    <p className="text-[var(--ink-soft)]"><Scramble text={w.d} trigger={idx} dur={650}/></p>
+    <div className="flex flex-wrap gap-2 my-4">{w.t.map(t=><span key={t} className="mi border px-3 py-1 font-semibold" style={{borderColor:w.c,color:w.c}}>{t}</span>)}</div>
+    <div className="flex flex-wrap gap-2 items-center">
+     <Btn onClick={openPage}>View project page ↗</Btn>
+     {w.u&&<a className="btn" href={w.u} target="_blank" rel="noreferrer"><span>Live ↗</span></a>}
+    </div>
+   </div>
+  </div>
+  <div className="flex gap-4 overflow-x-auto py-6">{WORKS.map((x,n)=><button key={n} onClick={()=>go(n)} className="card shrink-0 w-44 h-56 border flex items-end p-3 text-left d text-xl text-[var(--ink)]" style={{...art(x.c,n),borderColor:n==idx?x.c:"var(--ink-line)"}}>{x.n}</button>)}</div>
+ </div>;
+}
+
+function Mini(){return <div className="grid grid-cols-2 gap-3">{MINI_PROJECTS.map((p,i)=><div key={i} className="card glass p-4 flex flex-col justify-between gap-3" style={{borderColor:p.c+"66"}}>
+ <div>
+  <p className="m text-[10px] font-semibold opacity-65" style={{color:p.c}}>0{i+1} / 0{MINI_PROJECTS.length}</p>
+  <h3 className="d text-2xl mt-1 leading-tight">{p.n}</h3>
+  <p className="text-xs text-[var(--ink-soft)] mt-1.5 leading-5">{p.d}</p>
+ </div>
+ <div className="flex flex-wrap items-center justify-between gap-2">
+  <div className="flex flex-wrap gap-1.5">{p.t.map(t=><span key={t} className="mi border px-2 py-0.5 font-semibold" style={{borderColor:p.c,color:p.c}}>{t}</span>)}</div>
+  {p.u?<a className="mi font-semibold underline underline-offset-4" style={{color:p.c}} href={p.u} target="_blank" rel="noreferrer">Open ↗</a>:<span className="mi opacity-50">Soon</span>}
+ </div>
+</div>)}</div>}
 
 const DECK_POS=[
  {tx:0,ty:0,sc:1,rot:0,op:1},
@@ -1407,31 +1741,71 @@ function Art({idx,setIdx,zoomOpen,openZoom}){
 
 function Audio({dark}){
  const list=SPOTIFY.playlists,N=list.length;
- const[k,setK]=useState(0),cur=list[k];
+ const[tab,setTab]=useState("music"),[k,setK]=useState(0),[mvFilter,setMvFilter]=useState("All");
+ const cur=list[k];
+ const movies=mvFilter==="All"?MOVIES.items:mvFilter==="Liked"?MOVIES.items.filter(m=>m.liked):mvFilter==="Films"?MOVIES.items.filter(m=>m.kind!=="Series"):mvFilter==="Series"?MOVIES.items.filter(m=>m.kind==="Series"):MOVIES.items.filter(m=>m.status===mvFilter);
+ const activeCol=tab==="music"?G:Au;
  return <div>
-  <div className="glass p-5 space-y-4">
+  <div className="flex flex-wrap items-center gap-2 mb-4">
+   <Btn onClick={()=>setTab("music")} style={tab==="music"?{borderColor:G,color:G,boxShadow:`0 0 18px ${G}44`}:undefined}>♫ Music</Btn>
+   <Btn onClick={()=>setTab("movies")} style={tab==="movies"?{borderColor:Au,color:Au,boxShadow:`0 0 18px ${Au}44`}:undefined}>▣ Movies &amp; Series</Btn>
+   <span className="mi opacity-55 ml-auto hidden sm:inline" style={{color:activeCol}}><Scramble text={tab==="music"?"Spotify · "+N+" playlists":"Letterboxd · "+MOVIES.items.length+" titles"} trigger={tab} dur={420}/></span>
+  </div>
+  {tab==="music"?<div>
+   <div className="glass p-5 space-y-4">
+    <div className="flex items-center justify-between gap-3">
+     <div className="flex items-center gap-3 min-w-0">
+      <img src={SPOTIFY.avatar} alt={SPOTIFY.name} className="w-11 h-11 rounded-full object-cover border shrink-0" style={{borderColor:G}}/>
+      <div className="min-w-0">
+       <p className="d text-2xl leading-tight truncate">{SPOTIFY.name}</p>
+       <p className="mi opacity-75 truncate">{N} playlists · {cur.tracks} tracks</p>
+      </div>
+     </div>
+     <a className="btn shrink-0" href={SPOTIFY.url} target="_blank" rel="noreferrer"><span>Spotify ↗</span></a>
+    </div>
+    <iframe key={`${cur.id}-${dark?0:1}`} title={`Spotify playlist: ${cur.name}`} src={`https://open.spotify.com/embed/playlist/${cur.id}?utm_source=generator&theme=${dark?0:1}`} width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" style={{borderRadius:"10px",background:"var(--well)"}}/>
+    <div className="flex items-center justify-between gap-2">
+     <Btn onClick={()=>setK((k-1+N)%N)}>← Prev</Btn>
+     <span className="m text-xs font-semibold">{String(k+1).padStart(2,"0")} / {String(N).padStart(2,"0")} · {cur.name}</span>
+     <Btn onClick={()=>setK((k+1)%N)}>Next →</Btn>
+    </div>
+   </div>
+   <div className="flex gap-3 overflow-x-auto py-4">{list.map((pl,i)=><button key={pl.id} onClick={()=>setK(i)} className="card shrink-0 w-28 border overflow-hidden text-left bg-[var(--card-bg)]" style={{borderColor:i===k?G:"var(--gold-border)",boxShadow:i===k?`0 0 18px ${G}55`:undefined}}>
+    <img src={pl.cover} alt={pl.name} loading="lazy" className="w-28 h-28 object-cover block"/>
+    <div className="p-2"><p className="d text-lg leading-tight truncate text-[var(--ink)]">{pl.name}</p><p className="m text-[10px] opacity-65">{pl.tracks} tracks</p></div>
+   </button>)}</div>
+   <p className="text-xs leading-6 text-[var(--ink-soft)]"><span className="mi font-semibold mr-2" style={{color:G}}>On rotation</span>{SPOTIFY.artists}</p>
+  </div>:<div data-scroll-card className="glass p-5 space-y-4">
    <div className="flex items-center justify-between gap-3">
     <div className="flex items-center gap-3 min-w-0">
-     <img src={SPOTIFY.avatar} alt={SPOTIFY.name} className="w-11 h-11 rounded-full object-cover border shrink-0" style={{borderColor:G}}/>
+     {MOVIES.avatar&&<img src={MOVIES.avatar} alt={MOVIES.handle} className="w-11 h-11 rounded-full object-cover border shrink-0" style={{borderColor:Au}}/>}
      <div className="min-w-0">
-      <p className="d text-2xl leading-tight truncate">{SPOTIFY.name}</p>
-      <p className="mi opacity-75 truncate">{N} playlists · {cur.tracks} tracks</p>
+      <p className="d text-2xl leading-tight truncate"><Scramble text={MOVIES.handle||"cinesanchit"} trigger={tab} dur={480}/></p>
+      <p className="mi opacity-75 truncate">{MOVIES.items.length} titles · {MOVIES.stats||"Synced"}</p>
      </div>
     </div>
-    <a className="btn shrink-0" href={SPOTIFY.url} target="_blank" rel="noreferrer"><span>Spotify ↗</span></a>
+    {MOVIES.profileUrl&&<a className="btn shrink-0" href={MOVIES.profileUrl} target="_blank" rel="noreferrer"><span>Letterboxd ↗</span></a>}
    </div>
-   <iframe key={`${cur.id}-${dark?0:1}`} title={`Spotify playlist: ${cur.name}`} src={`https://open.spotify.com/embed/playlist/${cur.id}?utm_source=generator&theme=${dark?0:1}`} width="100%" height="152" frameBorder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" style={{borderRadius:"10px",background:"var(--well)"}}/>
-   <div className="flex items-center justify-between gap-2">
-    <Btn onClick={()=>setK((k-1+N)%N)}>← Prev</Btn>
-    <span className="m text-xs font-semibold">{String(k+1).padStart(2,"0")} / {String(N).padStart(2,"0")} · {cur.name}</span>
-    <Btn onClick={()=>setK((k+1)%N)}>Next →</Btn>
-   </div>
-  </div>
-  <div className="flex gap-3 overflow-x-auto py-4">{list.map((pl,i)=><button key={pl.id} onClick={()=>setK(i)} className="card shrink-0 w-28 border overflow-hidden text-left bg-[var(--card-bg)]" style={{borderColor:i===k?G:"var(--gold-border)",boxShadow:i===k?`0 0 18px ${G}55`:undefined}}>
-   <img src={pl.cover} alt={pl.name} loading="lazy" className="w-28 h-28 object-cover block"/>
-   <div className="p-2"><p className="d text-lg leading-tight truncate text-[var(--ink)]">{pl.name}</p><p className="m text-[10px] opacity-65">{pl.tracks} tracks</p></div>
-  </button>)}</div>
-  <p className="text-xs leading-6 text-[var(--ink-soft)]"><span className="mi font-semibold mr-2" style={{color:G}}>On rotation</span>{SPOTIFY.artists}</p>
+   <div className="flex flex-wrap gap-1.5">{["All","Favorite","Liked","Films","Series"].map(f=><button key={f} type="button" onClick={()=>setMvFilter(f)} className="mi px-2.5 py-1 border font-semibold transition-colors" style={{borderColor:mvFilter===f?Au:"var(--ink-line)",color:mvFilter===f?Au:"var(--ink-soft)",background:mvFilter===f?"rgba(212,168,79,.12)":"transparent"}}>{f}</button>)}</div>
+   <div data-scroll-inner className="grid grid-cols-2 sm:grid-cols-3 gap-3 max-h-[340px] overflow-y-auto pr-1" style={{overscrollBehavior:"contain"}}>{movies.map((m,i)=><div key={m.t+m.year} className="card border overflow-hidden flex flex-col bg-[var(--card-bg)]" style={{borderColor:m.status==="Favorite"?Au:m.c+"66"}}>
+    <div className="relative h-32 overflow-hidden" style={m.img?{background:"var(--well)"}:art(m.c,i)}>
+     {m.img&&<img src={m.img} alt={m.t} loading="lazy" className="w-full h-full object-cover"/>}
+     {!m.img&&<span className="d ghost text-5xl absolute bottom-1 left-2 leading-none pointer-events-none select-none">{String(i+1).padStart(2,"0")}</span>}
+     <span className="mi absolute top-1.5 right-1.5 px-1.5 py-0.5 border bg-[rgba(var(--scrim-rgb),.86)] text-[8px] font-semibold" style={{borderColor:m.status==="Favorite"?Au:m.c,color:m.status==="Favorite"?Au:m.c}}>{m.liked?"♥ ":""}{m.status==="Favorite"?"Favorite":m.kind==="Series"?"Series":"Watched"}</span>
+    </div>
+    <div className="p-2.5 flex-1 flex flex-col justify-between gap-1.5">
+     <div>
+      <p className="d text-lg leading-tight text-[var(--ink)]">{m.t}</p>
+      <p className="m text-[9px] opacity-65">{m.year}{m.genre?" · "+m.genre:""}</p>
+     </div>
+     <div className="flex items-center justify-between gap-1">
+      <span className="m text-[10px] font-semibold" style={{color:m.status==="Favorite"?Au:m.c}}>{m.rating||(m.kind==="Series"?"Show":"Watched")}</span>
+      {m.u&&<a className="mi underline underline-offset-2" style={{color:m.c}} href={m.u} target="_blank" rel="noreferrer">↗</a>}
+     </div>
+    </div>
+   </div>)}</div>
+   <p className="mi opacity-55">Synced from Letterboxd @cinesanchit · Scroll inside box</p>
+  </div>}
  </div>;
 }
 
@@ -1462,22 +1836,44 @@ function Contact(){const[copied,setC]=useState(""),[f,setF]=useState({n:"",m:""}
    <Btn disabled={!f.n||!f.m} className="disabled:opacity-40" onClick={()=>setS(true)}>Preview send</Btn></>}</div></div>}
 
 const go=id=>magnet.snapToId(id);
-const NAMES=["Lobby","About me","Missions","Sketches & art","Honours & quests","Abilities","Archive","Through My Buds","Dossier & queue"];
+const NAMES=["Lobby","About me","Projects","Mini projects","Sketches & art","Honours & quests","Abilities","Archive","Taste","Dossier & queue"];
 const Head=({children})=><h2 className="d font-black text-5xl md:text-7xl mb-6 text-[var(--ink)]" style={{textShadow:"var(--head-shadow)"}}>{children}</h2>;
-function Panel({id,i,side,children}){return <section id={id} className={"relative min-h-screen flex items-end md:items-center px-4 pr-12 md:px-16 pt-[48vh] md:pt-28 pb-16 "+(side<0?"md:justify-start":"md:justify-end")}>
+function Panel({id,i,side,children}){return <section id={id} className={"relative min-h-[100svh] flex items-end md:items-center px-4 pr-10 md:px-16 pt-[38svh] md:pt-28 pb-12 md:pb-16 "+(side<0?"md:justify-start":"md:justify-end")}>
  <div className="rv relative z-10 pointer-events-auto w-full md:w-[46%] max-w-xl"><Head>{NAMES[i]}</Head>{children}</div></section>}
-const Wide=({id,i,children})=><section id={id} className="relative min-h-screen px-5 pr-12 md:px-16 py-28"><div className="rv relative z-10 pointer-events-auto max-w-5xl mx-auto"><Head>{NAMES[i]}</Head>{children}</div></section>;
+const Wide=({id,i,children})=><section id={id} className="relative min-h-[100svh] px-4 pr-10 md:px-16 py-24 md:py-28"><div className="rv relative z-10 pointer-events-auto max-w-5xl mx-auto"><Head>{NAMES[i]}</Head>{children}</div></section>;
 
 function App(){
- const[sec,setSec]=useState(0),[hover,setHover]=useState(null),[tint,setTint]=useState(null),[sketchIdx,setSketchIdx]=useState(0),[zoomOpen,setZoomOpen]=useState(false),[zoomDir,setZoomDir]=useState(0);
+ const[sec,setSec]=useState(0),[hover,setHover]=useState(null),[tint,setTint]=useState(null);
+ const[sketchIdx,setSketchIdx]=useState(0),[zoomOpen,setZoomOpen]=useState(false),[zoomDir,setZoomDir]=useState(0);
+ const[workIdx,setWorkIdx]=useState(0),[workOpen,setWorkOpen]=useState(false),[workDir,setWorkDir]=useState(0);
  const[dark,setDark]=useState(true);
  const[ready,setReady]=useState(false),[hideLoader,setHideLoader]=useState(false);
  const[loadPct,setLoadPct]=useState(0),[loadNote,setLoadNote]=useState("Initializing…");
- const bar=useRef(),secRef=useRef(0),hoverRef=useRef(null),zoomOpenRef=useRef(false);
- hoverRef.current=hover;zoomOpenRef.current=zoomOpen;
+ const bar=useRef(),secRef=useRef(0),hoverRef=useRef(null),zoomOpenRef=useRef(false),workOpenRef=useRef(false),zoomSwipeX=useRef(null),workSwipe=useRef(null);
+ hoverRef.current=hover;zoomOpenRef.current=zoomOpen;workOpenRef.current=workOpen;
  const color=tint||(hover?PAGES[hover][1]:KEYS[sec][2]);
  const zoom=zoomOpen?SKETCHES[sketchIdx]:null;
+ const workView=workOpen?WORKS[workIdx]:null;
  const stepZoom=(d,e)=>{if(e)e.stopPropagation();setZoomDir(d);setSketchIdx(i=>(i+d+SKETCHES.length)%SKETCHES.length)};
+ const stepWork=(d,e)=>{if(e)e.stopPropagation();setWorkDir(d);setWorkIdx(i=>(i+d+WORKS.length)%WORKS.length)};
+ const onZoomTouchStart=e=>{zoomSwipeX.current=e.touches&&e.touches[0]?e.touches[0].clientX:null};
+ const onZoomTouchEnd=e=>{
+  if(zoomSwipeX.current===null||!e.changedTouches||!e.changedTouches[0])return;
+  const dx=e.changedTouches[0].clientX-zoomSwipeX.current;
+  zoomSwipeX.current=null;
+  if(Math.abs(dx)>45)stepZoom(dx<0?1:-1);
+ };
+ const onWorkTouchStart=e=>{
+  if(!e.touches||!e.touches[0])return;
+  workSwipe.current={x:e.touches[0].clientX,y:e.touches[0].clientY};
+ };
+ const onWorkTouchEnd=e=>{
+  if(!workSwipe.current||!e.changedTouches||!e.changedTouches[0])return;
+  const dx=e.changedTouches[0].clientX-workSwipe.current.x;
+  const dy=e.changedTouches[0].clientY-workSwipe.current.y;
+  workSwipe.current=null;
+  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.4)stepWork(dx<0?1:-1);
+ };
 
  useEffect(()=>{
   document.documentElement.classList.toggle("dark",dark);
@@ -1485,10 +1881,13 @@ function App(){
 
  useEffect(()=>{document.documentElement.style.setProperty("--c",color)},[color]);
  useEffect(()=>setTint(null),[sec]);
- useEffect(()=>{magnet.setPaused(zoomOpen||!ready)},[zoomOpen,ready]);
+ useEffect(()=>{magnet.setPaused(zoomOpen||workOpen||!ready)},[zoomOpen,workOpen,ready]);
  useEffect(()=>{
-  if(!ready){document.body.style.overflow="hidden";return}
+  if(!ready||zoomOpen||workOpen){document.body.style.overflow="hidden";return}
   document.body.style.overflow="";
+ },[ready,zoomOpen,workOpen]);
+ useEffect(()=>{
+  if(!ready)return;
   const t=setTimeout(()=>setHideLoader(true),750);
   return()=>clearTimeout(t);
  },[ready]);
@@ -1524,12 +1923,19 @@ function App(){
   }),{rootMargin:"0px 0px -10% 0px"});
   document.querySelectorAll(".rv").forEach(n=>io.observe(n));
   const k=e=>{
+   if(workOpenRef.current){
+    if(e.key==="Escape")setWorkOpen(false);
+    else if(e.key==="ArrowRight"){e.preventDefault();setWorkDir(1);setWorkIdx(i=>(i+1)%WORKS.length)}
+    else if(e.key==="ArrowLeft"){e.preventDefault();setWorkDir(-1);setWorkIdx(i=>(i-1+WORKS.length)%WORKS.length)}
+    return;
+   }
    if(!zoomOpenRef.current)return;
    if(e.key==="Escape")setZoomOpen(false);
    else if(e.key==="ArrowRight"){e.preventDefault();setZoomDir(1);setSketchIdx(i=>(i+1)%SKETCHES.length)}
    else if(e.key==="ArrowLeft"){e.preventDefault();setZoomDir(-1);setSketchIdx(i=>(i-1+SKETCHES.length)%SKETCHES.length)}
   };
   const m=e=>{
+   if(e.pointerType==="touch")return;
    cur.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0)`;
    cur.classList.toggle("on",!!e.target.closest("button,a")||(e.target.tagName==="CANVAS"&&document.body.dataset.h==="1"));
   };
@@ -1552,44 +1958,110 @@ function App(){
   <div aria-hidden="true" className={"scrim scrim-r"+(KEYS[sec][3]>0?" on":"")}/>
   <div aria-hidden="true" className={"scrim scrim-l"+(KEYS[sec][3]<0?" on":"")}/>
   <div aria-hidden="true" className={"scrim scrim-w"+(sec>0&&KEYS[sec][3]===0?" on":"")}/>
-  <header className="fixed top-0 inset-x-0 z-20 p-3 md:px-10 flex flex-wrap gap-2 justify-between items-start pointer-events-none transition-colors duration-300" style={{paddingTop:"calc(12px + env(safe-area-inset-top,0px))",background:sec===0?"var(--header-fade)":"transparent"}}>
-   <button onClick={()=>go("hero")} className={"text-left transition-all duration-300 "+(sec===0?"opacity-100 translate-y-0 pointer-events-auto":"opacity-0 -translate-y-3 pointer-events-none")}><h1 className="d text-2xl md:text-3xl font-black text-[var(--ink)]">{ME.name}</h1><p className="mi font-semibold" style={{color:"var(--gold)"}}>{ME.title}</p></button>
-   <nav className="flex flex-wrap gap-1 pointer-events-auto items-center">
-    {["skills","archive","resume","contact"].map(k=><Btn key={k} onClick={()=>go(k)}>{PAGES[k][0]}</Btn>)}
-    <Btn className="theme-btn" onClick={()=>setDark(d=>!d)} aria-label={dark?"Switch to light mode":"Switch to dark mode"} title={dark?"Switch to light mode":"Switch to dark mode"}>{dark?"☀ Light":"☾ Dark"}</Btn>
+  <header className="fixed top-0 inset-x-0 z-20 p-2.5 md:px-10 md:py-3 flex flex-col sm:flex-row sm:flex-wrap gap-1.5 sm:gap-2 justify-between items-start pointer-events-none transition-colors duration-300" style={{paddingTop:"calc(10px + env(safe-area-inset-top,0px))",background:sec===0?"var(--header-fade)":"transparent"}}>
+   <button onClick={()=>go("hero")} className={"text-left transition-all duration-300 "+(sec===0?"opacity-100 translate-y-0 pointer-events-auto":"opacity-0 -translate-y-3 pointer-events-none hidden sm:block")}><h1 className="d text-2xl md:text-3xl font-black text-[var(--ink)]"><Scramble text={ME.name} trigger={ready} dur={1050} delay={220}/></h1><p className="mi font-semibold" style={{color:"var(--gold)"}}><Scramble text={ME.title} trigger={ready} dur={780} delay={520}/></p></button>
+   <nav className="mob-nav flex flex-nowrap sm:flex-wrap gap-1 pointer-events-auto items-center overflow-x-auto max-w-full pb-0.5 sm:pb-0">
+    {["skills","archive","resume","contact"].map(k=><Btn key={k} className="shrink-0" onClick={()=>go(k)}>{PAGES[k][0]}</Btn>)}
+    <Btn className="theme-btn shrink-0" onClick={()=>setDark(d=>!d)} aria-label={dark?"Switch to light mode":"Switch to dark mode"} title={dark?"Switch to light mode":"Switch to dark mode"}>{dark?"☀ Light":"☾ Dark"}</Btn>
    </nav>
   </header>
-  <aside className="fixed right-2 md:right-4 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-2">
-   <span className="m text-[10px] font-semibold text-[var(--ink-soft)] [writing-mode:vertical-rl]">0{sec+1} / 09</span>
-   <div className="w-px h-28 bg-[var(--ink-line)] overflow-hidden"><div ref={bar} className="w-full h-full origin-top" style={{transform:"scaleY(0)",willChange:"transform",background:"var(--c)",boxShadow:"0 0 8px var(--c)"}}/></div>
+  <aside className="fixed right-1.5 md:right-4 top-1/2 -translate-y-1/2 scale-75 md:scale-100 origin-right z-20 flex flex-col items-center gap-1.5 md:gap-2">
+   <span className="m text-[9px] md:text-[10px] font-semibold text-[var(--ink-soft)] [writing-mode:vertical-rl]">{String(sec+1).padStart(2,"0")} / {String(IDS.length).padStart(2,"0")}</span>
+   <div className="w-px h-20 md:h-28 bg-[var(--ink-line)] overflow-hidden"><div ref={bar} className="w-full h-full origin-top" style={{transform:"scaleY(0)",willChange:"transform",background:"var(--c)",boxShadow:"0 0 8px var(--c)"}}/></div>
    {IDS.map((id,i)=><button key={id} aria-label={NAMES[i]} title={NAMES[i]} onClick={()=>go(id)} className={"hud-dot w-4 h-4 text-[10px] leading-4 "+(i==sec?"active":"")} style={{color:i==sec?"var(--c)":"var(--ink-dim)"}}>◎</button>)}</aside>
   <div className="relative z-10 pointer-events-none">
-   <section id="hero" className="relative h-screen flex flex-col justify-end items-center pb-6 gap-3">
+   <section id="hero" className="relative h-[100svh] flex flex-col justify-end items-center pb-5 md:pb-6 gap-2.5 md:gap-3">
     <div aria-hidden="true" className="hero-fade"/>
-    <div className="relative z-10 flex gap-3 pointer-events-auto"><Btn onClick={()=>go("works")}>View missions</Btn><Btn onClick={()=>go("about")}>Meet the builder</Btn></div>
-    <p className="relative z-10 mi font-semibold text-[var(--ink)] opacity-85">Swipe left / right to orbit · Click objects to inspect</p>
+    <div className="relative z-10 flex gap-2 md:gap-3 pointer-events-auto"><Btn onClick={()=>go("works")}>View projects</Btn><Btn onClick={()=>go("about")}>Meet the builder</Btn></div>
+    <p className="relative z-10 mi text-center px-4 font-semibold text-[var(--ink)] opacity-85">Swipe left / right to orbit · <span className="hidden md:inline">Click</span><span className="md:hidden">Tap</span> objects to inspect</p>
     <p className="relative z-10 mi text-center font-semibold text-[var(--ink)] opacity-85" style={{animation:"cue 1.8s infinite"}}>Scroll to explore<br/>▼</p></section>
    <Panel id="about" i={1} side={1}><About/></Panel>
-   <Panel id="works" i={2} side={1}><Works glow={setTint}/></Panel>
-   <Panel id="art" i={3} side={-1}><Art idx={sketchIdx} setIdx={setSketchIdx} zoomOpen={zoomOpen} openZoom={()=>{setZoomDir(0);setZoomOpen(true)}}/></Panel>
-   <Panel id="achieve" i={4} side={-1}><Achieve/><div id="quests"><h3 className="d text-3xl mb-3">Currently working on</h3><Quests/></div></Panel>
-   <Wide id="skills" i={5}><Skills glow={setTint}/></Wide>
-   <section id="archive" className="relative min-h-screen px-5 pr-12 md:px-16 py-28"><div className="relative z-10 pointer-events-auto max-w-5xl mx-auto"><div className="rv"><Head>Archive</Head></div><Archive/></div></section>
-   <Panel id="audio" i={7} side={1}><Audio dark={dark}/></Panel>
-   <Wide id="resume" i={8}><div className="border-2 p-2 mb-24" style={{borderColor:"var(--gold)"}}><Resume/></div><div id="contact" className="scroll-mt-24"><h3 className="d text-5xl text-center mb-6">Queue</h3><Contact/></div></Wide>
+   <Panel id="works" i={2} side={1}><Works idx={workIdx} setIdx={setWorkIdx} glow={setTint} openPage={()=>{setWorkDir(0);setWorkOpen(true)}}/></Panel>
+   <Panel id="mini" i={3} side={-1}><Mini/></Panel>
+   <Panel id="art" i={4} side={-1}><Art idx={sketchIdx} setIdx={setSketchIdx} zoomOpen={zoomOpen} openZoom={()=>{setZoomDir(0);setZoomOpen(true)}}/></Panel>
+   <Panel id="achieve" i={5} side={-1}><Achieve/><div id="quests"><h3 className="d text-3xl mb-3">Currently working on</h3><Quests/></div></Panel>
+   <Wide id="skills" i={6}><Skills glow={setTint}/></Wide>
+   <section id="archive" className="relative min-h-[100svh] px-4 pr-10 md:px-16 py-24 md:py-28"><div className="relative z-10 pointer-events-auto max-w-5xl mx-auto"><div className="rv"><Head>Archive</Head></div><Archive/></div></section>
+   <Panel id="audio" i={8} side={1}><Audio dark={dark}/></Panel>
+   <Wide id="resume" i={9}><div className="border-2 p-2 mb-24" style={{borderColor:"var(--gold)"}}><Resume/></div><div id="contact" className="scroll-mt-24"><h3 className="d text-5xl text-center mb-6">Queue</h3><Contact/></div></Wide>
   </div>
-  {zoom&&<div role="dialog" aria-label={zoom.t||`Sketch ${sketchIdx+1}`} onClick={()=>setZoomOpen(false)} className="page fixed inset-0 z-50 p-6 md:p-10 flex flex-col justify-center items-center cursor-pointer" style={{background:"rgba(var(--scrim-rgb),.92)",backdropFilter:"blur(18px)",WebkitBackdropFilter:"blur(18px)"}}>
-   <div onClick={e=>e.stopPropagation()} className="relative w-full max-w-4xl flex-1 border-2 flex items-end overflow-hidden cursor-default" style={{borderColor:"var(--gold)",background:"var(--well)"}}>
+  {workView&&<div role="dialog" aria-modal="true" aria-label={workView.n} onClick={()=>setWorkOpen(false)} className="page fixed inset-0 z-50 p-3 md:p-8 flex items-center justify-center cursor-pointer" style={{background:"rgba(var(--scrim-rgb),.92)",backdropFilter:"blur(14px)",WebkitBackdropFilter:"blur(14px)",overscrollBehavior:"contain"}}>
+   <div onClick={e=>e.stopPropagation()} onTouchStart={onWorkTouchStart} onTouchEnd={onWorkTouchEnd} className="w-full max-w-5xl h-[90svh] border-2 flex flex-col overflow-hidden cursor-default shadow-2xl" style={{borderColor:"var(--gold)",background:"var(--bg)"}}>
+    {/* Themed browser chrome */}
+    <div className="shrink-0 flex items-center gap-2 md:gap-3 px-3 md:px-4 py-2.5 border-b" style={{borderColor:"var(--gold-border)",background:"rgba(var(--scrim-rgb),.95)"}}>
+     <div className="hidden sm:flex items-center gap-1.5 shrink-0">
+      <span className="w-2.5 h-2.5 rounded-full" style={{background:workView.c}}/>
+      <span className="w-2.5 h-2.5 rounded-full" style={{background:"var(--gold)",opacity:.7}}/>
+      <span className="w-2.5 h-2.5 rounded-full bg-[var(--ink-line)]"/>
+     </div>
+     <div className="flex-1 min-w-0 px-3 py-1 border m text-[10px] md:text-xs truncate flex items-center gap-2" style={{borderColor:"var(--gold-soft)",background:"var(--card-bg)",color:"var(--ink-soft)"}}>
+      <span style={{color:workView.c}}>⬡</span>
+      <span className="truncate"><Scramble text={workView.u||`https://sudo-sanchit.dev/projects/${workView.slug||"project-"+(workIdx+1)}`} trigger={workIdx} dur={500}/></span>
+     </div>
+     <span className="m text-[10px] opacity-70 shrink-0 hidden sm:inline">{String(workIdx+1).padStart(2,"0")} / {String(WORKS.length).padStart(2,"0")}</span>
+     <button type="button" aria-label="Close project viewer" onClick={()=>setWorkOpen(false)} className="btn !px-2.5 !py-1.5 shrink-0"><span>✕</span></button>
+    </div>
+    {/* Scrollable webpage body */}
+    <div className="flex-1 overflow-y-auto relative" style={{overscrollBehavior:"contain"}}>
+     <div key={workIdx} className={workDir>0?"zoom-next":workDir<0?"zoom-prev":""}>
+      {/* Webpage Hero Banner */}
+      <div className="relative min-h-[210px] md:min-h-[290px] flex items-end overflow-hidden border-b" style={{borderColor:"var(--gold-soft)",...(workView.img?{background:"var(--well)"}:art(workView.c,workIdx))}}>
+       {workView.img&&<img src={workView.img} alt={workView.n} className="absolute inset-0 w-full h-full object-cover"/>}
+       <span className="d ghost font-black text-[28vw] md:text-[180px] leading-none absolute -bottom-4 right-4 pointer-events-none select-none opacity-80">{String(workIdx+1).padStart(2,"0")}</span>
+       <div className="relative z-10 w-full p-5 md:p-8" style={{background:"linear-gradient(to top,var(--bg) 12%,rgba(var(--scrim-rgb),.55) 60%,transparent)"}}>
+        <div className="flex flex-wrap items-center gap-2 mb-3">
+         <span className="mi font-semibold px-2.5 py-1 border bg-[rgba(var(--scrim-rgb),.78)]" style={{borderColor:workView.c,color:workView.c}}>{workView.status||"Project"}</span>
+         {workView.year&&<span className="m text-[10px] opacity-75">{workView.year}</span>}
+        </div>
+        <h3 className="d font-black text-4xl md:text-6xl leading-none text-[var(--ink)]"><Scramble text={workView.n} trigger={workIdx} dur={620}/></h3>
+        <p className="text-sm md:text-base text-[var(--ink-soft)] mt-2 max-w-2xl"><Scramble text={workView.d} trigger={workIdx} dur={760}/></p>
+        <div className="flex flex-wrap gap-2 mt-4">
+         {workView.u&&<a className="btn" href={workView.u} target="_blank" rel="noreferrer"><span>Open live ↗</span></a>}
+         {workView.repo&&<a className="btn" href={workView.repo} target="_blank" rel="noreferrer"><span>Source code ↗</span></a>}
+         {!workView.u&&!workView.repo&&<span className="mi opacity-55 self-center">Add u / repo links in WORKS</span>}
+        </div>
+       </div>
+      </div>
+      {/* Webpage Content Sections */}
+      <div className="p-5 md:p-8 space-y-6 max-w-4xl">
+       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {[["Role",workView.role||"Developer"],["Year",workView.year||"—"],["Status",workView.status||"—"],["Stack",(workView.t||[]).join(", ")]].map(([k,v])=><div key={k} className="glass p-3">
+         <p className="mi opacity-65" style={{color:workView.c}}>{k}</p>
+         <p className="text-xs md:text-sm font-semibold mt-1 text-[var(--ink)]">{v}</p>
+        </div>)}
+       </div>
+       <div className="glass p-5 md:p-6">
+        <p className="mi font-semibold mb-2" style={{color:workView.c}}>Overview</p>
+        <p className="text-sm md:text-base leading-7 text-[var(--ink-soft)]"><Scramble text={workView.overview||workView.d} trigger={workIdx} dur={820}/></p>
+       </div>
+       {workView.features&&workView.features.length>0&&<div className="glass p-5 md:p-6">
+        <p className="mi font-semibold mb-3" style={{color:workView.c}}>Highlights</p>
+        <ul className="space-y-2.5">{workView.features.map((ft,fi)=><li key={fi} className="flex items-start gap-3 text-sm text-[var(--ink-soft)] leading-6"><span className="mt-1 shrink-0 text-xs" style={{color:workView.c}}>◆</span><span>{ft}</span></li>)}</ul>
+       </div>}
+       <div className="flex flex-wrap gap-2">{(workView.t||[]).map(t=><span key={t} className="mi border px-3 py-1.5 font-semibold" style={{borderColor:workView.c,color:workView.c}}>{t}</span>)}</div>
+      </div>
+     </div>
+    </div>
+    {/* Bottom webpage pager */}
+    <div className="shrink-0 px-3 md:px-5 py-3 border-t flex items-center justify-between gap-3" style={{borderColor:"var(--gold-border)",background:"rgba(var(--scrim-rgb),.95)"}}>
+     <Btn aria-label="Previous project" onClick={e=>stepWork(-1,e)}>← Prev</Btn>
+     <div className="flex-1 max-w-xs flex items-center gap-1.5">{WORKS.map((x,n)=><button key={n} type="button" aria-label={`View ${x.n}`} onClick={()=>{setWorkDir(n>workIdx?1:-1);setWorkIdx(n)}} className="h-1 transition-all duration-300" style={{flex:n===workIdx?2.6:1,background:n===workIdx?x.c:"var(--ink-line)"}}/>)}</div>
+     <Btn aria-label="Next project" onClick={e=>stepWork(1,e)}>Next →</Btn>
+    </div>
+   </div>
+  </div>}
+  {zoom&&<div role="dialog" aria-label={zoom.t||`Sketch ${sketchIdx+1}`} onClick={()=>setZoomOpen(false)} className="page fixed inset-0 z-50 p-3 md:p-10 flex flex-col justify-center items-center cursor-pointer" style={{background:"rgba(var(--scrim-rgb),.92)",backdropFilter:"blur(14px)",WebkitBackdropFilter:"blur(14px)",overscrollBehavior:"contain"}}>
+   <div onClick={e=>e.stopPropagation()} onTouchStart={onZoomTouchStart} onTouchEnd={onZoomTouchEnd} className="relative w-full max-w-4xl flex-1 border-2 flex items-end overflow-hidden cursor-default" style={{borderColor:"var(--gold)",background:"var(--well)"}}>
     <div key={sketchIdx} className={"absolute inset-0 "+(zoomDir>0?"zoom-next":zoomDir<0?"zoom-prev":"")} style={zoom.img?{background:"var(--well)"}:art(zoom.c,sketchIdx)}>
      {zoom.img?<img src={zoom.img} alt={zoom.t} className="absolute inset-0 w-full h-full object-contain"/>:null}
     </div>
-    <div className="pointer-events-none absolute inset-x-3 top-1/2 -translate-y-1/2 z-20 flex justify-between">
+    <div className="pointer-events-none absolute inset-x-2 md:inset-x-3 top-1/2 -translate-y-1/2 z-20 flex justify-between">
      <Btn aria-label="Previous sketch" onClick={e=>stepZoom(-1,e)} className="pointer-events-auto !px-3 !py-2">←</Btn>
      <Btn aria-label="Next sketch" onClick={e=>stepZoom(1,e)} className="pointer-events-auto !px-3 !py-2">→</Btn>
     </div>
-    <div className="relative z-10 w-full p-5 flex justify-between items-end gap-4" style={{background:"linear-gradient(to top,rgba(var(--scrim-rgb),.88) 28%,transparent)"}}>
-     <div key={sketchIdx} className={zoomDir?"zoom-cap":""}><p className="mi font-semibold" style={{color:zoom.c}}>{String(sketchIdx+1).padStart(2,"0")} / {String(SKETCHES.length).padStart(2,"0")} · {zoom.img?zoom.sub:"Add artwork path in SKETCHES"}</p><p className="d text-3xl md:text-5xl text-[var(--ink)]">{zoom.t||`Sketch ${sketchIdx+1}`}</p></div>
-     <span className="mi opacity-70 shrink-0">← → to browse · Click outside or Esc to close</span>
+    <div className="relative z-10 w-full p-4 md:p-5 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-2 sm:gap-4" style={{background:"linear-gradient(to top,rgba(var(--scrim-rgb),.88) 28%,transparent)"}}>
+     <div><p className="mi font-semibold" style={{color:zoom.c}}>{String(sketchIdx+1).padStart(2,"0")} / {String(SKETCHES.length).padStart(2,"0")} · <Scramble text={zoom.img?zoom.sub:"Add artwork path in SKETCHES"} trigger={sketchIdx} dur={520}/></p><p className="d text-3xl md:text-5xl text-[var(--ink)]"><Scramble text={zoom.t||`Sketch ${sketchIdx+1}`} trigger={sketchIdx} dur={480}/></p></div>
+     <span className="mi opacity-70 shrink-0"><span className="hidden md:inline">← → to browse · Click outside or Esc to close</span><span className="md:hidden">Swipe to browse · Tap outside to close</span></span>
     </div>
    </div>
   </div>}
